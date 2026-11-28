@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ONE NIGHT: a two-minute run on the Block</title>
-<meta name="description" content="Start with $20 and a bag. Ten cards. One night. Broke, Survived, Came Up, or Kingpin: a two-minute run game from Dog Park Games.">
+<meta name="description" content="You start a bum under the bridge with $20 and a bag. One night of jobs on the Block. Build the empire: a two-minute run game from Dog Park Games.">
 <meta property="og:title" content="ONE NIGHT">
-<meta property="og:description" content="Start with $20 and a bag. Ten cards. One night. How does your night end?">
+<meta property="og:description" content="You start a bum under the bridge. One night, ten jobs, one empire to build. How does your night end?">
 <meta property="og:image" content="hero.jpg">
 <style>
   :root{
@@ -20,7 +20,10 @@
   h1{font-size:44px; letter-spacing:2px; text-align:center; margin:14px 0 2px; color:var(--amber);}
   .tag{text-align:center; color:var(--dim); font-style:italic; margin-bottom:16px;}
   .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0;}
-  .card h2{font-size:15px; letter-spacing:2px; color:var(--amber); margin-bottom:8px;}
+  .card h2{font-size:15px; letter-spacing:2px; color:var(--amber); margin-bottom:10px; border-bottom:1px solid var(--line); padding-bottom:7px;}
+  .minibtn{width:auto; padding:8px 14px; font-size:14px; margin:2px 0;}
+  .moneybox{border:1px solid #2f6bc0; background:#141c2c; border-radius:10px; padding:12px; margin-top:12px; line-height:1.5;}
+  .welcome{border:1px solid #2f6bc0; background:#141c2c; border-radius:10px; padding:12px 14px; line-height:1.55; margin:0 0 14px;}
   button{font-family:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line);
     background:var(--panel2); color:var(--ink); padding:14px 16px; font-size:17px; width:100%; text-align:left;}
   button:hover{border-color:var(--amber);}
@@ -53,17 +56,7 @@
   <img class="hero" src="hero.jpg" alt="The Block at night">
   <h1>ONE NIGHT</h1>
   <p class="tag">You start a bum under the bridge with $20 and a bag. Build the empire.</p>
-  <div class="card">
-    <h2>HOW A NIGHT WORKS</h2>
-    <p class="muted">Every night is a shift on the Block. Jobs come up one at a time: a buyer,
-    a patrol, a favor, a risk. Each job costs ⚡ energy and pays cash and XP. Your ⚡ runs out,
-    the night ends. Heat hits 100 and the Wardens raid: the night is over, right there.
-    The night grades you: <b>BUSTED, BROKE, SURVIVED, CAME UP, or KINGPIN</b>, and your cash
-    goes into your <b>Bank</b>. XP builds your character: level up, raise your HUSTLE, NERVE
-    and CONNECT, buy gear, and the big jobs unlock: the Bulk Buyer takes HUSTLE 4, the Whale
-    takes HUSTLE 6. Do a job three times and you start mastering it, and mastery pays.
-    And it is a story: you start a bum under the Toll bridge, and every choice either builds with people or builds over them. The Block remembers which. Where things are: gear and crates at Sable's, supplies for tonight at the Corner Store, and every shop is paid from the Bank. A night takes about two minutes. Your character, and your path, are forever.</p>
-  </div>
+  <div class="welcome hidden" id="welcomeBox"><b>New here?</b> One night takes two minutes. Run tonight's night, bank the cash, and start the climb from the bridge. Everything below is where that cash goes: your Empire, Sable's, the Corner Store, and the Bank.</div>
   <button class="goldbtn" id="dailyBtn">🌙 PLAY TONIGHT'S NIGHT</button>
   <button class="bigbtn" id="freeBtn">🎲 PLAY A FREE NIGHT</button>
   <div class="card" id="recordsCard">
@@ -85,6 +78,17 @@
   <div class="card">
     <h2>🏦 THE BANK</h2>
     <div id="bankBox"></div>
+  </div>
+  <div class="card">
+    <h2>HOW A NIGHT WORKS</h2>
+    <p class="muted">Every night is a shift on the Block. Jobs come up one at a time: a buyer,
+    a patrol, a favor, a risk. Each job costs ⚡ energy and pays cash and XP. Your ⚡ runs out,
+    the night ends. Heat hits 100 and the Wardens raid: the night is over, right there.
+    The night grades you: <b>BUSTED, BROKE, SURVIVED, CAME UP, or KINGPIN</b>, and your cash
+    goes into your <b>Bank</b>. XP builds your character: level up, raise your HUSTLE, NERVE
+    and CONNECT, buy gear, and the big jobs unlock: the Bulk Buyer takes HUSTLE 4, the Whale
+    takes HUSTLE 6. Do a job three times and you start mastering it, and mastery pays.
+    And it is a story: you start a bum under the Toll bridge, and every choice either builds with people or builds over them. The Block remembers which. Where things are: gear and crates at Sable's, supplies for tonight at the Corner Store, and every shop is paid from the Bank. A night takes about two minutes. Your character, and your path, are forever.</p>
   </div>
   <div class="card" id="boardCard">
     <h2>🏆 THE BOARD: TONIGHT'S NIGHTS</h2>
@@ -356,6 +360,13 @@ var ON = (function(){
     { at:9, title:"The Empire", text:"From a cart under the bridge to the name over the whole Block. What you built runs whether you sleep or not. The only question left is what kind of empire it is." }
   ];
   function chapterOf(lvl){ var ch = CHAPTERS[0]; for (var i = 0; i < CHAPTERS.length; i++) if (lvl >= CHAPTERS[i].at) ch = CHAPTERS[i]; return ch; }
+  function pathShortOf(c){
+    var a = (c.arc && c.arc.ally) || 0, r = (c.arc && c.arc.ruthless) || 0;
+    if (a === 0 && r === 0) return "Unwritten";
+    if (a > r) return "The Hand Up";
+    if (r > a) return "The Boot";
+    return "Both Sides";
+  }
   function pathOf(c){
     var a = (c.arc && c.arc.ally) || 0, r = (c.arc && c.arc.ruthless) || 0;
     if (a === 0 && r === 0) return "Unwritten. The Block is still deciding what you are.";
@@ -645,7 +656,7 @@ var ON = (function(){
     rec.char = c;
     saveRec(rec);
     gr.xpGain = S.xpGain; gr.levelUps = lvlAfter - lvlBefore; gr.level = lvlAfter; gr.rank = rankOf(lvlAfter);
-    gr.bank = c.bank; gr.lootNames = lootNames; gr.points = c.points; gr.arcTonight = arcT; gr.path = pathOf(c);
+    gr.bank = c.bank; gr.lootNames = lootNames; gr.points = c.points; gr.arcTonight = arcT; gr.path = pathOf(c); gr.pathShort = pathShortOf(c);
     return gr;
   }
   function allocate(stat){
@@ -708,7 +719,7 @@ var ON = (function(){
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            buyCrate:buyCrate, rollLoot:rollLoot, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
-           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, buyPrep:buyPrep, PREP:PREP,
+           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -798,8 +809,8 @@ var ON = (function(){
   el("shareBtn").onclick = function(){
     var S = ON.state(); var r = ON.rec();
     var rp2 = ON.report();
-    var txt = "🌙 ONE NIGHT · " + (S.mode === "daily" ? "Tonight's night" : "A free night") + ": I ended " + r.lastGrade +
-      " with $" + S.cash + " (started with $20). Biggest score $" + S.best + ". Decisions: " + rp2.score + "% (" + rp2.title + "). Play your night: https://dogparkgames.github.io/one-night/";
+    var txt = "🌃 ONE NIGHT · " + r.lastGrade + " · $" + S.cash + " · " + ON.rankOf(ON.levelOf(ON.char().xp)) + " · " + ON.pathShort(ON.char()) +
+      " · Decisions " + rp2.score + "% · Your night: https://dogparkgames.github.io/one-night/";
     function done(){ el("shareMsg").textContent = "Night Card copied. Paste it anywhere."; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
     else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); done(); }
@@ -813,6 +824,7 @@ var ON = (function(){
   }
   function renderChar(){
     if (!el("charBox").querySelectorAll) return;
+    var wb = el("welcomeBox"); if (wb) wb.classList.toggle("hidden", (ON.rec().nights || 0) > 0);
     var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
     var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
     var h = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + c.xp + " XP" +
@@ -825,7 +837,7 @@ var ON = (function(){
     [["hustle","HUSTLE","every sale pays +$1 per 2"],["nerve","NERVE","heat gains shrink, risks run steadier"],["connect","CONNECT","Sable charges you less"]].forEach(function(row){
       var base = c.stats[row[0]], bonus = eff[row[0]] - base;
       h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
-        (c.points > 0 ? ' <button data-plus="' + row[0] + '">+ ADD A POINT</button>' : "") + '<br><span class="muted">' + row[2] + "</span><br>";
+        (c.points > 0 ? ' <button class="minibtn" data-plus="' + row[0] + '">+ ADD A POINT</button>' : "") + '<br><span class="muted">' + row[2] + "</span><br>";
     });
     h += "YOUR LOADOUT:<br>";
     [["kicks","KICKS"],["kit","KIT"],["ride","RIDE"],["crew","CREW"]].forEach(function(sl){
@@ -833,27 +845,29 @@ var ON = (function(){
       h += sl[1] + ": " + (it ? itemLine(it) : "<b>nothing</b>") + "<br>";
     });
     var spare = (c.items || []).filter(function(it){ return c.equipped[it.slot] !== it.uid; });
-    if (spare.length) h += "<br>IN YOUR BAG:<br>" + spare.map(function(it){ return itemLine(it) + ' <button data-equip="' + it.uid + '">EQUIP</button>'; }).join("<br>") + "<br>";
+    if (spare.length) h += "<br>IN YOUR BAG:<br>" + spare.map(function(it){ return itemLine(it) + ' <button class="minibtn" data-equip="' + it.uid + '">EQUIP</button>'; }).join("<br>") + "<br>";
     el("charBox").innerHTML = h;
     var g = '<span class="muted">Weapons, wheels and crates. ATK and DEF live here, and everything is paid from the Bank.</span><br><br>';
     g += "SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
-      ' <button data-crate="1">OPEN A CRATE</button><br>' +
+      ' <button class="minibtn" data-crate="1">OPEN A CRATE</button><br>' +
       '<span class="muted">Bank crate odds: Common 50% · Uncommon 28% · Rare 14% · Epic 6% · Legendary 2%.</span><br>' +
-      "<br>PREMIUM CRATE: $3 buys a crate code with better odds, emailed to you. " +
-      '<a href="https://buy.stripe.com/8x25kE880545cW6bVbbQY0c" target="_blank">BUY A CRATE CODE</a><br>' +
+      '<div class="moneybox"><b>PREMIUM CRATE · $3</b><br>' +
+      "One crate code, emailed to you after checkout. Redeem it below for one premium roll.<br>" +
       '<span class="muted">Premium odds: Common 25% · Uncommon 30% · Rare 25% · Epic 13% · Legendary 7%.</span><br>' +
+      '<a href="https://buy.stripe.com/8x25kE880545cW6bVbbQY0c" target="_blank">BUY A CRATE CODE</a><br>' +
+      '<span class="muted">Missing a code, or a question? strongmindgrow@gmail.com</span></div>' +
       '<input id="crateCode" type="text" placeholder="CRATE-XXXXXX" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
       '<button data-redeem="1" style="margin-top:8px;">REDEEM A CRATE CODE</button><br>';
     g += "<br>FIXED GEAR FOR SALE:<br>";
     ON.GEAR.forEach(function(it){
       if ((c.items || []).some(function(x){ return x.name === it.name; })) return;
-      g += '<span style="color:' + ON.RARCOLORS[it.rarity] + '"><b>' + it.rarity + " " + it.name + "</b></span> · $" + it.price + " · " + it.blurb + ' <button data-buy="' + it.id + '">BUY</button><br>';
+      g += '<span style="color:' + ON.RARCOLORS[it.rarity] + '"><b>' + it.rarity + " " + it.name + "</b></span> · $" + it.price + " · " + it.blurb + ' <button class="minibtn" data-buy="' + it.id + '">BUY</button><br>';
     });
     if (gearMsg) g += "<br><b>" + gearMsg + "</b>";
     el("sableBox").innerHTML = g;
     var st = '<span class="muted">Supplies for tonight. Buy before the night starts; they apply on their own when it does.</span><br><br>' +
-      "SUPPLY BAGS: +3 bags at the start of your next night. <b>$20</b> " + (c.prep.bags ? "· <b>READY FOR TONIGHT</b>" : '<button data-prep="bags">BUY</button>') + "<br>" +
-      "A LOOKOUT'S NUMBER: a lookout on the corner for your next night, heat gains cut. <b>$15</b> " + (c.prep.lookout ? "· <b>READY FOR TONIGHT</b>" : '<button data-prep="lookout">BUY</button>') + "<br>";
+      "SUPPLY BAGS: +3 bags at the start of your next night. <b>$20</b> " + (c.prep.bags ? "· <b>READY FOR TONIGHT</b>" : '<button class="minibtn" data-prep="bags">BUY</button>') + "<br>" +
+      "A LOOKOUT'S NUMBER: a lookout on the corner for your next night, heat gains cut. <b>$15</b> " + (c.prep.lookout ? "· <b>READY FOR TONIGHT</b>" : '<button class="minibtn" data-prep="lookout">BUY</button>') + "<br>";
     if (storeMsg) st += "<br><b>" + storeMsg + "</b>";
     el("storeBox").innerHTML = st;
     el("bankBox").innerHTML = "YOUR BANK: <b>$" + c.bank + "</b><br><span class=\"muted\">Cash you finish a night with banks here at dawn. The shops draw from the Bank, never from tonight's pocket.</span>";
