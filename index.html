@@ -52,21 +52,31 @@
 <div id="homeScreen">
   <img class="hero" src="hero.jpg" alt="The Block at night">
   <h1>ONE NIGHT</h1>
-  <p class="tag">Start with $20 and a bag. Ten cards. One night.</p>
+  <p class="tag">Start with $20 and a bag. Work the Block. Build your character. Come up.</p>
   <div class="card">
     <h2>HOW A NIGHT WORKS</h2>
-    <p class="muted">Every night you get ten cards. Each card is one moment on the Block:
-    a buyer, a patrol, a favor, a risk. Two choices, big and clear. Every choice moves your
-    💵 Cash, your 📦 Stash, or your 🔥 Heat, right now, where you can see it.
-    Heat hits 100 and the Wardens raid: the night is over. Finish all ten cards and the
-    night grades you: <b>BUSTED, BROKE, SURVIVED, CAME UP, or KINGPIN</b>.
-    A night takes about two minutes. Tomorrow there is a new one.</p>
+    <p class="muted">Every night is a shift on the Block. Jobs come up one at a time: a buyer,
+    a patrol, a favor, a risk. Each job costs ⚡ energy and pays cash and XP. Your ⚡ runs out,
+    the night ends. Heat hits 100 and the Wardens raid: the night is over, right there.
+    The night grades you: <b>BUSTED, BROKE, SURVIVED, CAME UP, or KINGPIN</b>, and your cash
+    goes into your <b>Bank</b>. XP builds your character: level up, raise your HUSTLE, NERVE
+    and CONNECT, buy gear, and the big jobs unlock: the Bulk Buyer takes HUSTLE 4, the Whale
+    takes HUSTLE 6. Do a job three times and you start mastering it, and mastery pays.
+    A night takes about two minutes. Your character is forever.</p>
   </div>
   <button class="goldbtn" id="dailyBtn">🌙 PLAY TONIGHT'S NIGHT</button>
   <button class="bigbtn" id="freeBtn">🎲 PLAY A FREE NIGHT</button>
   <div class="card" id="recordsCard">
     <h2>YOUR NIGHTS</h2>
     <p class="muted" id="recordsText">No nights yet. Your first one is waiting.</p>
+  </div>
+  <div class="card" id="charCard">
+    <h2>🎭 YOUR CHARACTER</h2>
+    <div id="charBox"></div>
+  </div>
+  <div class="card" id="gearCard">
+    <h2>🎒 GEAR AND THE SHOP</h2>
+    <div id="gearBox"></div>
   </div>
   <div class="card" id="boardCard">
     <h2>🏆 THE BOARD: TONIGHT'S NIGHTS</h2>
@@ -101,6 +111,7 @@
       <span>💵 <b id="stCash">20</b></span>
       <span>📦 <b id="stStash">5</b></span>
       <span>🔥 <b id="stHeat">10</b></span>
+      <span>⚡ <b id="stEnergy">10</b></span>
       <span id="stCard">Card 1/10</span>
     </div>
     <div class="heatbar"><div class="heatfill" id="heatFill"></div></div>
@@ -125,6 +136,7 @@
   <div class="card">
     <h2>THE TALLY</h2>
     <p class="muted" id="endTally"></p>
+    <p class="muted" id="endChar"></p>
   </div>
   <div class="card">
     <h2>THE PERFECT NIGHT REPORT</h2>
@@ -251,6 +263,60 @@ var ON = (function(){
       { t:"Sell what's left at $8", s:"clear the stash", sellRest:8, note:"The last buyers of the night take it all at morning prices." },
       { t:"Take it home at $5", s:"seed money for tomorrow", sellRest:5, note:"You walk home lighter. Tomorrow starts with something in hand." } ] };
 
+  /* Gear: slots kicks, kit, ride, crew. stats add to your build; some carry a special. */
+  var GEAR = [
+    { id:"kicks1", slot:"kicks", name:"Clean Kicks", price:60, stats:{nerve:2}, blurb:"+2 NERVE. Nobody runs in dirty shoes." },
+    { id:"kicks2", slot:"kicks", name:"Ghost Runners", price:180, stats:{nerve:4}, heatCut:1, blurb:"+4 NERVE, heat gains -1 more. Silent at speed." },
+    { id:"kit1", slot:"kit", name:"Burner Phone", price:80, stats:{connect:2}, blurb:"+2 CONNECT. One call, no name." },
+    { id:"kit2", slot:"kit", name:"Sable's Ledger", price:220, stats:{connect:4}, sableOff:4, blurb:"+4 CONNECT, Sable's prices -$4 more. You know her numbers now." },
+    { id:"ride1", slot:"ride", name:"Tuned Bike", price:120, stats:{hustle:2}, blurb:"+2 HUSTLE. Every corner, faster." },
+    { id:"ride2", slot:"ride", name:"Quiet Coupe", price:300, stats:{hustle:3, nerve:2}, blurb:"+3 HUSTLE, +2 NERVE. Nobody hears you leave." },
+    { id:"crew1", slot:"crew", name:"Lookout's Whistle", price:90, stats:{}, heatCut:2, blurb:"Heat gains -2. The kid's whistle, on a chain of your own." },
+    { id:"crew2", slot:"crew", name:"Rose's Blessing Pin", price:150, stats:{connect:2, hustle:1}, blurb:"+2 CONNECT, +1 HUSTLE. Rose's people know your face." },
+    { id:"crew3", slot:"crew", name:"Corner Banner", price:260, stats:{hustle:4}, blurb:"+4 HUSTLE. Your colors over the corner. Buyers come to you." }
+  ];
+  function gearById(id){ for (var i = 0; i < GEAR.length; i++) if (GEAR[i].id === id) return GEAR[i]; return null; }
+  /* Jobs: every card is a job now. e = energy cost, xp = experience, req = the build it takes. */
+  var JOBS = {
+    "first-buyer":{e:1, xp:6}, "rosa-truck":{e:2, xp:10}, "lou-coin":{e:1, xp:5},
+    "lookout":{e:1, xp:6}, "warden-patrol":{e:2, xp:12, req:{stat:"nerve", n:3}},
+    "bulk-buyer":{e:3, xp:16, req:{stat:"hustle", n:4}}, "sable-price":{e:1, xp:6},
+    "rainy-rush":{e:2, xp:10}, "desperate-one":{e:2, xp:11}, "roses-favor":{e:1, xp:8},
+    "rival-corner":{e:2, xp:12, req:{stat:"connect", n:2}}, "dropped-pouch":{e:1, xp:5},
+    "big-talker":{e:2, xp:12}, "quiet-hour":{e:1, xp:5},
+    "the-whale":{e:3, xp:20, req:{stat:"hustle", n:6}}, "last-call":{e:0, xp:0}
+  };
+  var LEVELS = [0, 50, 120, 220, 350, 520, 750, 1050, 1450, 2000];
+  function levelOf(xp){ var l = 1; for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i + 1; return l; }
+  function rankOf(lvl){ return lvl <= 2 ? "Corner Kid" : lvl <= 4 ? "Runner" : lvl <= 6 ? "Dealer" : lvl <= 8 ? "Shot Caller" : "Block Legend"; }
+  function loadChar(){
+    var r = loadRec(), c = r.char || {};
+    c.xp = c.xp || 0; c.points = c.points || 0; c.bank = c.bank || 0;
+    c.stats = c.stats || {}; c.stats.hustle = c.stats.hustle || 1; c.stats.nerve = c.stats.nerve || 1; c.stats.connect = c.stats.connect || 1;
+    c.owned = c.owned || []; c.equipped = c.equipped || {}; c.mastery = c.mastery || {};
+    return c;
+  }
+  function saveChar(c){ var r = loadRec(); r.char = c; saveRec(r); }
+  function effStats(){
+    var c = loadChar(), st = { hustle:c.stats.hustle, nerve:c.stats.nerve, connect:c.stats.connect };
+    for (var slot in c.equipped){ var g = gearById(c.equipped[slot]); if (g && g.stats) for (var k in g.stats) st[k] += g.stats[k]; }
+    return st;
+  }
+  function effMods(){
+    var c = loadChar(), m = { heatCut:0, sableOff:0 };
+    for (var slot in c.equipped){ var g = gearById(c.equipped[slot]); if (!g) continue; if (g.heatCut) m.heatCut += g.heatCut; if (g.sableOff) m.sableOff += g.sableOff; }
+    return m;
+  }
+  function starsOf(c, jobId){ return Math.min(3, Math.floor(((c.mastery || {})[jobId] || 0) / 3)); }
+  function reqMet(card){
+    var j = JOBS[card.id]; if (!j || !j.req) return true;
+    return (effStats()[j.req.stat] || 0) >= j.req.n;
+  }
+  function reqText(card){
+    var j = JOBS[card.id]; if (!j || !j.req) return "";
+    return "Needs " + j.req.stat.toUpperCase() + " " + j.req.n + " (you have " + (effStats()[j.req.stat] || 0) + "). Build your character or gear up.";
+  }
+
   var store = (typeof localStorage !== "undefined") ? localStorage : null;
   var mem = {};
   function loadRec(){ if (!store) return mem.rec || {}; try { return JSON.parse(store.getItem("onSaveV1") || "{}") || {}; } catch(e){ return mem.rec || {}; } }
@@ -268,12 +334,15 @@ var ON = (function(){
     var rand = rng || mulberry(seed);
     var deck = POOL.slice();
     for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    var ch0 = loadChar();
     S = { mode:mode, rng:rand, cash:(blessed ? 35 : 20), stash:(blessed ? 6 : 5), heat:10, idx:0, deck:deck, used:{},
-          flags:{}, busted:false, over:false, best:0, log:[], report:[], luck:0 };
+          flags:{}, busted:false, over:false, best:0, log:[], report:[], luck:0,
+          energy: 9 + levelOf(ch0.xp), xpGain:0, loot:[], eff: effStats(), mods: effMods(), stars:{} };
+    for (var jid in ch0.mastery) S.stars[jid] = starsOf(ch0, jid);
     return S;
   }
   function drawNext(){
-    if (S.idx >= 9) return LAST;
+    if (S.energy <= 0 || S.idx >= 12) return LAST;
     for (var i = 0; i < S.deck.length; i++){
       var c = S.deck[i];
       if (S.used[c.id]) continue;
@@ -286,7 +355,10 @@ var ON = (function(){
     if (!d) return;
     if (d.c) st.cash += d.c;
     if (d.s) st.stash = Math.max(0, st.stash + d.s);
-    if (d.h) { var dh = d.h; if (dh > 0 && st.flags.lookout) dh = Math.max(0, dh - 3); st.heat = clamp(st.heat + dh, 0, 100); }
+    if (d.h) { var dh = d.h;
+      if (dh > 0){ var cut = (st.flags.lookout ? 3 : 0) + ((st.mods && st.mods.heatCut) || 0) + Math.floor(((st.eff && st.eff.nerve) || 1) / 4);
+        dh = Math.max(0, dh - cut); }
+      st.heat = clamp(st.heat + dh, 0, 100); }
   }
   function valueOf(st){
     var v = st.cash + st.stash * 9;
@@ -302,6 +374,8 @@ var ON = (function(){
   }
   function applyChoice(card, ch, st, rand){
     var note = "", earned = 0, gain = 0, stiffed = false;
+    var disc = 0;
+    if (card.id === "sable-price") disc = Math.floor(((st.eff && st.eff.connect) || 1) / 2) + ((st.mods && st.mods.sableOff) || 0);
     if (ch.sellAll){
       var units = st.stash, total = units * ch.sellAll;
       if (ch.risk){
@@ -313,25 +387,26 @@ var ON = (function(){
         st.cash += total; st.stash = 0; applyDeltaTo(st, {h:12}); earned = total; gain = total;
         note = "Every last bag: " + units + " at $" + ch.sellAll + ", $" + total + " hand to hand. The buyer rolls away heavy.";
       }
-      if (earned > 0 && st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
-      if (earned > 0 && st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
-      if (earned > 0 && st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+      note = saleBonuses(card, st, earned, note);
     } else if (ch.sellRest){
       var take = st.stash * ch.sellRest; st.cash += take; st.stash = 0; gain = take;
       note = ch.note + (take > 0 ? " +$" + take + "." : " Nothing left to sell.");
     } else if (ch.risk){
       var p = ch.risk.p;
       if (card.id === "warden-patrol" && st.flags.lookout) p = Math.max(0.05, p - 0.15);
+      p = Math.max(0.03, p - Math.min(0.10, ((st.eff && st.eff.nerve) || 1) * 0.005));
+      var rGood = ch.risk.good, rBad = ch.risk.bad;
+      if (disc){ if (rGood && rGood.c < 0){ rGood = Object.assign({}, rGood); rGood.c = Math.min(-1, rGood.c + disc); }
+                 if (rBad && rBad.c < 0){ rBad = Object.assign({}, rBad); rBad.c = Math.min(-1, rBad.c + disc); } }
       var bad = rand() < p;
       if (bad && st.flags.sharp){ bad = false; st.flags.sharp = false; note = "(Your homework pays off: that was about to go wrong.) "; }
       if (bad){ note += ch.risk.bn; if (ch.risk.badFx === "shakedown"){ st.cash = Math.max(0, st.cash - 40); st.stash = Math.floor(st.stash / 2); st.heat = 40; }
-        else applyDeltaTo(st, ch.risk.bad); }
-      else { note += ch.risk.gn; applyDeltaTo(st, ch.risk.good); if (ch.risk.good && ch.risk.good.c > 0){ earned = ch.risk.good.c; gain = earned; } }
-      if (earned > 0 && st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
-      if (earned > 0 && st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
-      if (earned > 0 && st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+        else applyDeltaTo(st, rBad); }
+      else { note += ch.risk.gn; applyDeltaTo(st, rGood); if (rGood && rGood.c > 0){ earned = rGood.c; gain = earned; } }
+      note = saleBonuses(card, st, earned, note);
     } else {
       var dd = ch.d;
+      if (disc && dd && dd.c < 0){ dd = Object.assign({}, dd); dd.c = Math.min(-1, dd.c + disc); }
       if (card.id === "roses-favor" && ch.flag === "favor" && st.flags.rosaStiff){
         stiffed = true;
         applyDeltaTo(st, {h:-5});
@@ -345,18 +420,27 @@ var ON = (function(){
       if (card.id === "first-buyer" && st.flags.roseKin && earned > 0){
         st.cash += 8; st.flags.roseKin = false; note += " The buyer is Rose's nephew: family price, plus $8 for her name.";
       }
-      if (earned > 0 && st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
-      if (earned > 0 && st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
-      if (earned > 0 && st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+      note = saleBonuses(card, st, earned, note);
     }
     if (ch.flag && !stiffed) st.flags[ch.flag] = true;
     if (ch.flag2 && !stiffed) st.flags[ch.flag2] = true;
     if (st.heat >= 100 && !st.busted){ st.busted = true; st.stash = 0; st.cash = Math.max(0, st.cash - 30); }
     return { note: note, gain: gain };
   }
+  function saleBonuses(card, st, earned, note){
+    if (earned <= 0) return note;
+    var hb = Math.floor(((st.eff && st.eff.hustle) || 1) / 2);
+    if (hb > 0){ st.cash += hb; note += " Hustle adds $" + hb + "."; }
+    var ms = (st.stars && st.stars[card.id]) || 0;
+    if (ms > 0){ st.cash += 2 * ms; note += " Job mastery adds $" + (2 * ms) + "."; }
+    if (st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
+    if (st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
+    if (st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+    return note;
+  }
   function cloneState(){
     var f = {}; for (var k in S.flags) f[k] = S.flags[k];
-    return { cash:S.cash, stash:S.stash, heat:S.heat, flags:f, busted:S.busted };
+    return { cash:S.cash, stash:S.stash, heat:S.heat, flags:f, busted:S.busted, eff:S.eff, mods:S.mods, stars:S.stars };
   }
   function evalChoice(card, ch){
     var base = valueOf(S), tot = 0, K = 25;
@@ -366,6 +450,7 @@ var ON = (function(){
   }
   function choose(card, ci){
     var ch = card.choices[ci];
+    var job = JOBS[card.id] || {e:1, xp:5};
     var evs = [], bestI = -1, bestEV = -1e9;
     card.choices.forEach(function(c2, i2){
       if (c2.req && ((c2.req.stash && S.stash < c2.req.stash) || (c2.req.cash && S.cash < c2.req.cash))){ evs.push(null); return; }
@@ -377,12 +462,25 @@ var ON = (function(){
     if (res.gain > S.best) S.best = res.gain;
     var chosenEV = (evs[ci] == null ? 0 : evs[ci]);
     S.luck += (valueOf(S) - vBefore) - chosenEV;
-    S.report.push({ title: card.title, chose: ch.t, best: (bestI >= 0 ? card.choices[bestI].t : ch.t),
+    S.report.push({ id: card.id, title: card.title, chose: ch.t, best: (bestI >= 0 ? card.choices[bestI].t : ch.t),
                     ev: chosenEV, bestEv: (bestI >= 0 ? bestEV : chosenEV), wasBest: bestI === ci });
     S.log.push(card.title + ": " + ch.t);
     S.idx += 1;
-    if (S.busted || S.idx >= 10) S.over = true;
-    return res.note;
+    S.energy -= job.e; S.xpGain += job.xp;
+    var note = res.note;
+    if (card.id !== "last-call" && S.rng() < 0.15){
+      var cNow = loadChar();
+      var pool = GEAR.filter(function(g){ return cNow.owned.indexOf(g.id) < 0 && S.loot.indexOf(g.id) < 0; });
+      if (pool.length){ var drop = pool[Math.floor(S.rng() * pool.length)]; S.loot.push(drop.id);
+        note += " LOOT DROP: a " + drop.name + " is yours. Check your gear on the home screen."; }
+    }
+    if (S.busted || card.id === "last-call" || S.idx >= 13) S.over = true;
+    return note;
+  }
+  function skip(card){
+    S.log.push(card.title + ": walked away (not built for it yet)");
+    S.idx += 1;
+    return "You are not built for that one yet. You walk on, and it costs you nothing but the moment.";
   }
   function decisionReport(){
     var rows = S.report, sumC = 0, sumB = 0;
@@ -409,10 +507,40 @@ var ON = (function(){
     if (gr.g === "KINGPIN") rec.kingpins = (rec.kingpins || 0) + 1;
     rec.lastGrade = gr.g; rec.lastCash = S.cash;
     if (S.mode === "daily") rec.daily = todayKey();
+    var c = loadChar(); var lvlBefore = levelOf(c.xp);
+    c.bank = Math.max(0, c.bank + S.cash);
+    c.xp += S.xpGain;
+    var lvlAfter = levelOf(c.xp);
+    if (lvlAfter > lvlBefore) c.points += 2 * (lvlAfter - lvlBefore);
+    S.report.forEach(function(r){ if (r.id && r.id !== "last-call") c.mastery[r.id] = (c.mastery[r.id] || 0) + 1; });
+    var lootNames = [];
+    S.loot.forEach(function(id){ if (c.owned.indexOf(id) < 0){ c.owned.push(id); lootNames.push(gearById(id).name); } });
+    rec.char = c;
     saveRec(rec);
+    gr.xpGain = S.xpGain; gr.levelUps = lvlAfter - lvlBefore; gr.level = lvlAfter; gr.rank = rankOf(lvlAfter);
+    gr.bank = c.bank; gr.lootNames = lootNames; gr.points = c.points;
     return gr;
   }
-  return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish, report:decisionReport,
+  function allocate(stat){
+    var c = loadChar();
+    if (c.points <= 0 || ["hustle","nerve","connect"].indexOf(stat) < 0) return false;
+    c.stats[stat] += 1; c.points -= 1; saveChar(c); return true;
+  }
+  function buy(id){
+    var g = gearById(id), c = loadChar(); if (!g) return "No such gear.";
+    if (c.owned.indexOf(id) >= 0) return "Already yours.";
+    if (c.bank < g.price) return "Bank is short: you have $" + c.bank + " of $" + g.price + ". Run more nights.";
+    c.bank -= g.price; c.owned.push(id);
+    if (!c.equipped[g.slot]) c.equipped[g.slot] = id;
+    saveChar(c); return "Bought: " + g.name + (c.equipped[g.slot] === id ? ", and it is on you now." : ".");
+  }
+  function equip(id){
+    var g = gearById(id), c = loadChar(); if (!g || c.owned.indexOf(id) < 0) return false;
+    c.equipped[g.slot] = id; saveChar(c); return true;
+  }
+  return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish, report:decisionReport, skip:skip,
+           char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
+           reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -433,14 +561,32 @@ var ON = (function(){
   function stats(){
     var S = ON.state();
     el("stCash").textContent = S.cash; el("stStash").textContent = S.stash; el("stHeat").textContent = S.heat;
-    el("stCard").textContent = "Card " + Math.min(S.idx + 1, 10) + "/10";
+    el("stCard").textContent = "Job " + (S.idx + 1);
+    el("stEnergy").textContent = Math.max(0, S.energy);
     el("heatFill").style.width = S.heat + "%";
   }
   function deal(){
     cur = ON.draw(); var S = ON.state(); stats();
-    el("cImg").src = cur.img; el("cTitle").textContent = cur.title; el("cText").textContent = cur.text;
+    el("cImg").src = cur.img; el("cTitle").textContent = cur.title;
+    var job = ON.JOBS[cur.id] || {e:1, xp:5};
+    var jl = cur.id === "last-call" ? "" : " ⚡ " + job.e + " energy · +" + job.xp + " XP";
+    var mStars = ON.starsOf(ON.char(), cur.id);
+    if (mStars) jl += " · mastery ★" + mStars;
+    el("cText").textContent = cur.text + jl;
     el("cResult").style.display = "none"; el("nextBtn").classList.add("hidden");
     var box = el("cChoices"); box.innerHTML = "";
+    if (cur.id !== "last-call" && !ON.reqMet(cur)){
+      var sb = document.createElement("button");
+      sb.innerHTML = "NOT BUILT FOR THIS ONE YET<span class=\"sub\">" + ON.reqText(cur) + " Walk on for free.</span>";
+      sb.onclick = function(){
+        var note = ON.skip(cur); stats();
+        box.innerHTML = ""; var r = el("cResult"); r.style.display = "block"; r.textContent = note;
+        var nb = el("nextBtn"); nb.classList.remove("hidden"); nb.textContent = "NEXT CARD →";
+        el("playCard").classList.remove("flash"); void el("playCard").offsetWidth; el("playCard").classList.add("flash");
+      };
+      box.appendChild(sb);
+      return;
+    }
     cur.choices.forEach(function(ch, i){
       var b = document.createElement("button");
       b.innerHTML = ch.t + '<span class="sub">' + ch.s + "</span>";
@@ -465,6 +611,8 @@ var ON = (function(){
     el("endTally").textContent = "Finished with $" + S.cash + " (started with $20) · Biggest single score: $" + S.best +
       " · Cards survived: " + S.idx + "/10" + (S.flags.debt ? " · Sable was paid her $26" : "") +
       ". Your run: " + S.log.join(" → ");
+    el("endChar").textContent = "+" + gr.xpGain + " XP" + (gr.levelUps ? " · LEVEL UP: you are now level " + gr.level + ", " + gr.rank + ", with stat points waiting on your character card." : "") +
+      (gr.lootNames && gr.lootNames.length ? " · Loot dropped: " + gr.lootNames.join(", ") + "." : "") + " · Bank: $" + gr.bank + ".";
     el("shareMsg").textContent = "";
     var rp = ON.report();
     el("endReport").innerHTML = "Decision score: <b>" + rp.score + "% · " + rp.title + "</b><br>" +
@@ -488,6 +636,40 @@ var ON = (function(){
     else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); done(); }
   };
   renderRec();
+
+  var gearMsg = "";
+  function renderChar(){
+    if (!el("charBox").querySelectorAll) return;
+    var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
+    var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
+    var h = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + c.xp + " XP" +
+      (next ? " · next level at " + next + " XP" : " · max level") + "<br>" +
+      "BANK: <b>$" + c.bank + "</b> · Stat points to spend: <b>" + c.points + "</b><br><br>";
+    [["hustle","HUSTLE","every sale pays +$1 per 2"],["nerve","NERVE","heat gains shrink, risks run steadier"],["connect","CONNECT","Sable charges you less"]].forEach(function(row){
+      var base = c.stats[row[0]], bonus = eff[row[0]] - base;
+      h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
+        (c.points > 0 ? ' <button data-plus="' + row[0] + '">+ ADD A POINT</button>' : "") + '<br><span class="muted">' + row[2] + "</span><br>";
+    });
+    el("charBox").innerHTML = h;
+    var g = "";
+    [["kicks","KICKS"],["kit","KIT"],["ride","RIDE"],["crew","CREW"]].forEach(function(sl){
+      var item = c.equipped[sl[0]] ? ON.gearById(c.equipped[sl[0]]) : null;
+      g += sl[1] + ": <b>" + (item ? item.name : "nothing") + "</b>" + (item ? " · " + item.blurb : "") + "<br>";
+    });
+    var spare = c.owned.filter(function(id){ return c.equipped[ON.gearById(id).slot] !== id; });
+    if (spare.length) g += "<br>IN YOUR BAG:<br>" + spare.map(function(id){ var it = ON.gearById(id); return it.name + ' <button data-equip="' + id + '">EQUIP</button>'; }).join("<br>") + "<br>";
+    g += "<br>THE SHOP (paid from your Bank):<br>";
+    ON.GEAR.forEach(function(it){
+      if (c.owned.indexOf(it.id) >= 0) return;
+      g += it.name + " · $" + it.price + " · " + it.blurb + ' <button data-buy="' + it.id + '">BUY</button><br>';
+    });
+    if (gearMsg) g += "<br><b>" + gearMsg + "</b>";
+    el("gearBox").innerHTML = g;
+    el("charBox").querySelectorAll("[data-plus]").forEach(function(b){ b.onclick = function(){ ON.allocate(b.getAttribute("data-plus")); renderChar(); }; });
+    el("gearBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
+    el("gearBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
+  }
+  renderChar();
 
   /* ===== the Brain: board, membership, the Word ===== */
   var BT_API = "https://script.google.com/macros/s/AKfycbwQN7EAQoiCExPAEl8yVv0FuHxrNy3WgqotlQjEkBVS-RnbySo81NPyt00ZGlqK9cZ3/exec";
