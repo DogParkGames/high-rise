@@ -48,6 +48,7 @@
   .tabbar{display:flex; gap:6px; margin:14px 0 4px; flex-wrap:wrap;}
   .tabbtn{flex:1; padding:11px 4px; font-size:13px; background:var(--panel2); color:var(--dim); border:1px solid var(--line); border-radius:10px; cursor:pointer; font-weight:700; letter-spacing:.4px;}
   .tabbtn.tabon{background:#2456a0; color:var(--ink); border-color:#2f6bc0;}
+  .jobrow{margin-top:10px;}
   .flash{animation:fl .5s;}
   @keyframes fl{0%{background:#33507e;}100%{background:var(--panel);}}
   a{color:var(--amber);}
@@ -58,48 +59,45 @@
 <div id="homeScreen">
   <img class="hero" src="hero.jpg" alt="The Block at night">
   <h1>ONE NIGHT</h1>
-  <p class="tag">You start a bum under the bridge with $20 and a bag. Build the empire.</p>
-  <div class="welcome hidden" id="welcomeBox"><b>New here?</b> One night takes two minutes. Run tonight's night, bank the cash, and start the climb from the bridge. Everything below is where that cash goes: your Empire, Sable's, the Corner Store, and the Bank.</div>
-  <button class="goldbtn" id="dailyBtn">🌙 PLAY TONIGHT'S NIGHT</button>
-  <button class="bigbtn" id="freeBtn">🎲 PLAY A FREE NIGHT</button>
-  <div class="tabbar">
-    <button class="tabbtn tabon" id="tabBtnBlock">🌃 THE BLOCK</button>
-    <button class="tabbtn" id="tabBtnEmpire">👑 EMPIRE</button>
-    <button class="tabbtn" id="tabBtnStores">🛒 STORES</button>
-    <button class="tabbtn" id="tabBtnBag">🎒 THE BAG</button>
+  <p class="tag">You start a bum under the bridge with nothing. Work the jobs. Build the empire.</p>
+  <div class="welcome hidden" id="welcomeBox"><b>New here?</b> The Block runs like the old mafia games: work jobs for cash and XP, master them tier by tier, buy properties that pay you every hour, fight today's rivals, and gear up at Sable's. Start in JOBS.</div>
+  <div class="card" id="dashCard">
+    <div id="dashBox"></div>
   </div>
-  <div id="tabBlock" class="tabpanel">
-  <div class="card" id="recordsCard">
-    <h2>YOUR NIGHTS</h2>
-    <p class="muted" id="recordsText">No nights yet. Your first one is waiting.</p>
+  <div class="tabbar">
+    <button class="tabbtn tabon" id="tabBtnJobs">💼 JOBS</button>
+    <button class="tabbtn" id="tabBtnEmpire">👑 EMPIRE</button>
+    <button class="tabbtn" id="tabBtnFight">🥊 FIGHT</button>
+    <button class="tabbtn" id="tabBtnStores">🛒 STORES</button>
+    <button class="tabbtn" id="tabBtnBag">🎒 BAG</button>
+  </div>
+  <div id="tabJobs" class="tabpanel">
+  <div class="card">
+    <h2>💼 THE JOB BOARD</h2>
+    <div id="jobsBox"></div>
   </div>
   <div class="card">
-    <h2>HOW A NIGHT WORKS</h2>
-    <p class="muted"><b>THE BUILD.</b> Three stats run everything. <b>HUSTLE</b> makes every sale pay more.
-    <b>NERVE</b> keeps heat down and steadies risky jobs. <b>CONNECT</b> makes Sable charge you less and opens doors.
-    Level up to earn stat points, two per level, and spend them your way. Four gear slots sit on top:
-    <b>KICKS, KIT, RIDE, CREW</b>. Gear carries ATK and DEF: every 3 ATK feeds HUSTLE, every 3 DEF feeds NERVE,
-    and some pieces cut heat or Sable's prices. Jobs ask for builds: the Bulk Buyer takes HUSTLE 4, the Rooftops
-    take NERVE 4, the Whale takes HUSTLE 6. Your build decides which doors open.</p>
-    <p class="muted" style="margin-top:8px"><b>THE STRATEGY.</b> A night is energy, heat and cash pulling against each other.
-    Big jobs pay big and run hot; safe jobs keep you alive and poor. Between nights, your Bank is the strategy:
-    gear is power that stays, supplies are an edge for one night, crates are a gamble, and selling back gear you
-    have outgrown funds the next tier. Your path matters too: building with people and building over them queue
-    different nights and different endings.</p>
-    <p class="muted" style="margin-top:8px"><b>THE COMPETITION.</b> Everyone plays the same night each day. The Board ranks
-    tonight's nights by grade and cash, the Kingpin Wall keeps the legends, and every night your choices are scored
-    against the best possible night. The race is not just luck: it is who built better and chose better.</p>
-  </div>
-  <div class="card" id="boardCard">
-    <h2>🏆 THE BOARD: TONIGHT'S NIGHTS</h2>
-    <p class="muted" id="boardText">Reading the board...</p>
-    <button id="boardBtn" style="margin-top:10px;">↻ REFRESH THE BOARD</button>
+    <h2>HOW THE BLOCK WORKS</h2>
+    <p class="muted"><b>THE BUILD.</b> Three stats run everything. <b>HUSTLE</b> makes every job pay more.
+    <b>NERVE</b> keeps the Wardens off hot jobs and steadies you in a fight. <b>CONNECT</b> opens doors the money
+    cannot. Level up to earn stat points, two per level, and spend them your way. Four gear slots sit on top:
+    <b>KICKS, KIT, RIDE, CREW</b>. Gear carries ATK and DEF: every 3 ATK feeds HUSTLE, every 3 DEF feeds NERVE.
+    Jobs ask for builds and gear: the Bulk Buyer takes HUSTLE 4 and a KIT piece, the Rooftops take NERVE 4,
+    the Informant takes CONNECT 2, the Whale takes HUSTLE 6. Your build decides which doors open.</p>
+    <p class="muted" style="margin-top:8px"><b>THE STRATEGY.</b> Energy is the clock: jobs cost it, it refills over time,
+    and leveling up refills it free, so when you work matters. Mastery turns small jobs into steady money.
+    Properties turn money into money that works while you sleep. Selling back gear you have outgrown funds the
+    next tier. Hot jobs pay the best and bust the worst: NERVE and a booked lookout are your insurance.
+    And your path is tallied on every marked job: build with people, or build over them.</p>
+    <p class="muted" style="margin-top:8px"><b>THE COMPETITION.</b> Post your day to the Board and it ranks today's earners
+    by name. The Kingpin Wall keeps the legends. Today's rivals are drawn fresh every morning, at your level.
+    The race is not luck: it is who built the better empire, better build, better properties, better timing.</p>
   </div>
   <div class="card">
     <h2>📖 THE WORD OF THE WEEK</h2>
     <p class="muted">Every week the blog tells a story from the Block, and hidden in it is one word.
-    Find it, enter it here, and every night you play this week starts blessed: <b>$35 and 6 bags</b>
-    instead of $20 and 5. <a href="https://one-night-block.blogspot.com/" target="_blank">Read this week's story</a>.</p>
+    Find it, enter it here, and every job you work this week pays <b>25% more</b>.
+    <a href="https://one-night-block.blogspot.com/" target="_blank">Read this week's story</a>.</p>
     <p class="muted" id="wordStatus" style="margin-top:8px;"></p>
     <input id="wordInput" type="text" placeholder="Enter the word" autocomplete="off"
       style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">
@@ -109,19 +107,32 @@
     <h2>🎟️ YOUR @NAME ON THE BLOCK</h2>
     <div id="memberBox"></div>
   </div>
-  <div class="card">
-    <h2>MORE NIGHTS ARE COMING</h2>
-    <p class="muted">Themed night packs are on the way: Rooftop Nights, Rainy Season,
-    Festival Weekend. New cards, new characters, new ways to lose it all on card nine.
-    The free night is always free.</p>
-  </div>
-</div>
-
   </div>
   <div id="tabEmpire" class="tabpanel hidden">
   <div class="card" id="charCard">
     <h2>👑 YOUR EMPIRE</h2>
     <div id="charBox"></div>
+  </div>
+  <div class="card">
+    <h2>🏠 YOUR PROPERTIES</h2>
+    <div id="propsBox"></div>
+  </div>
+  <div class="card" id="recordsCard">
+    <h2>YOUR TOTALS</h2>
+    <p class="muted" id="recordsText">No work yet. The job board is waiting.</p>
+  </div>
+  </div>
+  <div id="tabFight" class="tabpanel hidden">
+  <div class="card">
+    <h2>🥊 TODAY'S RIVALS</h2>
+    <div id="fightBox"></div>
+  </div>
+  <div class="card" id="boardCard">
+    <h2>🏆 THE BOARD: TODAY'S EARNERS</h2>
+    <p class="muted" id="boardText">Reading the board...</p>
+    <button class="goldbtn" id="postBoardBtn" style="display:none;">📋 POST MY DAY TO THE BOARD</button>
+    <p class="muted center" id="postMsg"></p>
+    <button id="boardBtn" style="margin-top:10px;">↻ REFRESH THE BOARD</button>
   </div>
   </div>
   <div id="tabStores" class="tabpanel hidden">
@@ -144,49 +155,6 @@
     <div id="bagBox"></div>
   </div>
   </div>
-<div id="nightScreen" class="hidden">
-  <div class="stats">
-    <div class="row">
-      <span>💵 <b id="stCash">20</b></span>
-      <span>📦 <b id="stStash">5</b></span>
-      <span>🔥 <b id="stHeat">10</b></span>
-      <span>⚡ <b id="stEnergy">10</b></span>
-      <span id="stCard">Card 1/10</span>
-    </div>
-    <div class="heatbar"><div class="heatfill" id="heatFill"></div></div>
-  </div>
-  <div class="card" id="playCard">
-    <img class="cardimg" id="cImg" src="hero.jpg" alt="">
-    <div class="ctitle" id="cTitle"></div>
-    <p class="ctext" id="cText"></p>
-    <div class="result" id="cResult"></div>
-    <div id="cChoices"></div>
-    <button class="bigbtn hidden" id="nextBtn">NEXT CARD →</button>
-  </div>
-</div>
-
-<div id="endScreen" class="hidden">
-  <h1 style="font-size:34px;">THE NIGHT ENDS</h1>
-  <div class="stamp">
-    <div class="muted" id="endKind">TONIGHT'S NIGHT</div>
-    <div class="grade" id="endGrade">SURVIVED</div>
-    <p id="endLine"></p>
-  </div>
-  <div class="card">
-    <h2>THE TALLY</h2>
-    <p class="muted" id="endTally"></p>
-    <p class="muted" id="endChar"></p>
-  </div>
-  <div class="card">
-    <h2>THE PERFECT NIGHT REPORT</h2>
-    <p class="muted" id="endReport"></p>
-  </div>
-  <button class="goldbtn" id="postBoardBtn" style="display:none;">📋 POST MY NIGHT TO THE BOARD</button>
-  <p class="muted center" id="postMsg"></p>
-  <button class="goldbtn" id="shareBtn">📤 SHARE MY NIGHT CARD</button>
-  <button class="bigbtn" id="againBtn">🌙 PLAY ANOTHER NIGHT</button>
-  <button id="homeBtn">Back to the corner</button>
-  <p class="muted center" id="shareMsg" style="margin-top:10px;"></p>
 </div>
 
 <script>
@@ -407,13 +375,15 @@ var ON = (function(){
     c.stats = c.stats || {}; c.stats.hustle = c.stats.hustle || 1; c.stats.nerve = c.stats.nerve || 1; c.stats.connect = c.stats.connect || 1;
     c.owned = c.owned || []; c.equipped = c.equipped || {}; c.mastery = c.mastery || {};
     c.items = c.items || []; c.nextUid = c.nextUid || 1; c.arc = c.arc || { ally:0, ruthless:0 }; c.prep = c.prep || {};
+    c.jobs = c.jobs || {}; c.props = c.props || {}; c.propAcc = c.propAcc || 0; c.lookoutN = c.lookoutN || 0; c.tierBonus = c.tierBonus || {};
+    if (!Object.keys(c.jobs).length && c.mastery){ for (var mk in c.mastery) c.jobs[mk] = { n: c.mastery[mk] || 0 }; }
     if (c.owned.length){
       var eqMap = {};
       c.owned.forEach(function(id){ var g = gearById(id); if (!g) return; var inst = catalogInstance(g, c); c.items.push(inst); if (c.equipped[g.slot] === id) eqMap[g.slot] = inst.uid; });
       c.equipped = eqMap; c.owned = [];
       var rr = loadRec(); rr.char = c; saveRec(rr);
     }
-    return c;
+    return settle(c);
   }
   function catalogInstance(g, c){
     return { uid:"i" + (c.nextUid++), name:g.name, slot:g.slot, rarity:g.rarity || "Rare",
@@ -763,11 +733,181 @@ var ON = (function(){
     saveChar(c);
     return "CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). It is in your bag.";
   }
+
+  /* ===== v3: the Mafia Wars layer. Job tiers, mastery, properties, rivals. ===== */
+  var TIERS = [
+    { name:"UNDER THE BRIDGE", sub:"Bum work. Small money, real lessons.", jobs:[
+      { id:"first-buyer", name:"First Buyer on the Corner", e:1, pay:[6,14], xp:6 },
+      { id:"lou-coin", name:"Lou's Coin Run", e:1, pay:[5,12], xp:5 },
+      { id:"dropped-pouch", name:"Lift the Dropped Pouch", e:1, pay:[8,16], xp:5, hot:10 },
+      { id:"lookout", name:"Work the Lookout Corner", e:1, pay:[7,13], xp:6 },
+      { id:"church-steps", name:"Church Steps Collection", e:1, pay:[6,12], xp:6 } ] },
+    { name:"THE CORNER", sub:"Hustler work. The Block starts learning your name.", jobs:[
+      { id:"rosa-truck", name:"Rosa's Truck Route", e:2, pay:[16,30], xp:10, reqSlot:"ride" },
+      { id:"rainy-rush", name:"Rainy Night Rush", e:2, pay:[18,34], xp:10 },
+      { id:"sable-price", name:"Sable's Price Game", e:1, pay:[12,22], xp:6 },
+      { id:"roses-favor", name:"Rosa's Favor", e:1, pay:[10,18], xp:8, dual:{ ally:"Run her errand clean", ruth:"Charge her double", ruthBonus:6 } },
+      { id:"the-fence", name:"The Fence's Cut", e:2, pay:[20,36], xp:11, hot:15 },
+      { id:"quiet-hour", name:"The Quiet Hour", e:1, pay:[9,17], xp:5 } ] },
+    { name:"SHOT CALLER", sub:"Real weight. Jobs that ask for a build.", jobs:[
+      { id:"bulk-buyer", name:"Bulk Buyer Deal", e:3, pay:[40,75], xp:16, reqStat:"hustle", reqN:4, reqSlot:"kit" },
+      { id:"rival-corner", name:"Rival Corner Push", e:2, pay:[30,55], xp:12, hot:10, dual:{ ally:"Cut them in", ruth:"Run them off", ruthBonus:10 } },
+      { id:"big-talker", name:"Big Talker's Table", e:2, pay:[28,50], xp:12 },
+      { id:"desperate-one", name:"The Desperate One", e:2, pay:[26,48], xp:11, dual:{ ally:"Charge a fair price", ruth:"Squeeze him dry", ruthBonus:12 } },
+      { id:"the-informant", name:"The Informant's Map", e:1, pay:[15,26], xp:8, reqStat:"connect", reqN:2 },
+      { id:"rooftop-run", name:"Rooftop Run", e:2, pay:[34,60], xp:12, reqStat:"nerve", reqN:4, hot:20 } ] },
+    { name:"THE EMPIRE", sub:"Boss work. The whole Block eats off these.", jobs:[
+      { id:"the-whale", name:"The Whale", e:3, pay:[80,150], xp:20, reqStat:"hustle", reqN:6 },
+      { id:"warden-patrol", name:"Warden Patrol Dodge", e:2, pay:[45,80], xp:12, reqStat:"nerve", reqN:3, hot:25 },
+      { id:"sable-collector", name:"Sable's Collection Round", e:2, pay:[50,90], xp:13 },
+      { id:"rival-crew", name:"Crew War Night", e:3, pay:[70,130], xp:16, dual:{ ally:"Win them over", ruth:"End it loudly", ruthBonus:15 } } ] }
+  ];
+  var MASTERY_AT = [3, 8, 18, 35];
+  function masteryLvl(n){ var l = 0; for (var i = 0; i < MASTERY_AT.length; i++) if ((n || 0) >= MASTERY_AT[i]) l = i + 1; return l; }
+  function jobById(id){ for (var t = 0; t < TIERS.length; t++) for (var j = 0; j < TIERS[t].jobs.length; j++) if (TIERS[t].jobs[j].id === id) return { job:TIERS[t].jobs[j], tier:t }; return null; }
+  function tierOpen(t, c){ if (t === 0) return true; var prev = TIERS[t - 1]; for (var j = 0; j < prev.jobs.length; j++){ if (masteryLvl(((c.jobs || {})[prev.jobs[j].id] || {}).n) < 1) return false; } return true; }
+  var PROPS = [
+    { id:"cart", name:"Hot Dog Cart", price:150 }, { id:"pawn", name:"Pawn Shop", price:750 },
+    { id:"laundry", name:"Laundromat", price:2500 }, { id:"chop", name:"Chop Shop", price:7500 },
+    { id:"club", name:"Nightclub", price:20000 }, { id:"casino", name:"The Toll Casino", price:60000 } ];
+  function propById(id){ for (var i = 0; i < PROPS.length; i++) if (PROPS[i].id === id) return PROPS[i]; return null; }
+  function propRate(c){ var rate = 0; for (var i = 0; i < PROPS.length; i++) rate += (PROPS[i].price / 25) * ((c.props || {})[PROPS[i].id] || 0); return rate; }
+  function maxEnergy(c){ return 9 + levelOf(c.xp); }
+  function settle(c){
+    var now = Date.now();
+    if (c.en === undefined || c.en === null) c.en = maxEnergy(c);
+    if (!c.tick){ c.tick = now; return c; }
+    var mins = (now - c.tick) / 60000;
+    if (mins <= 0) return c;
+    c.en = Math.min(maxEnergy(c), c.en + mins / 1.25);
+    var rate = propRate(c);
+    if (rate > 0) c.propAcc = Math.min((c.propAcc || 0) + rate * Math.min(mins / 60, 24), rate * 24);
+    c.tick = now;
+    return c;
+  }
+  function earnToday(rec, amt){
+    var t = todayKey();
+    if (!rec.day || rec.day.date !== t) rec.day = { date:t, earn:0, jobs:0 };
+    rec.day.earn += amt; rec.day.jobs += 1;
+  }
+  function doJob(id, method, rand){
+    rand = rand || Math.random;
+    var found = jobById(id); if (!found) return { ok:false, msg:"No such job on the board." };
+    var job = found.job, c = loadChar(), eff = effStats();
+    if (!tierOpen(found.tier, c)) return { ok:false, msg:"That tier is locked. Master every job in the tier above first (work each one 3 times)." };
+    if (job.reqStat && (eff[job.reqStat] || 0) < job.reqN) return { ok:false, msg:"Needs " + job.reqStat.toUpperCase() + " " + job.reqN + " (you have " + (eff[job.reqStat] || 0) + "). Build for it in EMPIRE." };
+    if (job.reqSlot && !(c.items || []).some(function(it){ return it.slot === job.reqSlot; })) return { ok:false, msg:"Needs a " + job.reqSlot.toUpperCase() + " piece in your bag. Sable sells them, crates drop them." };
+    if (Math.floor(c.en) < job.e) return { ok:false, msg:"Not enough energy: you have " + Math.floor(c.en) + " and it takes " + job.e + ". Energy refills over time, leveling refills it free, and coffee at the Corner Store tops you up." };
+    c.en -= job.e;
+    var rec = loadRec();
+    if (job.hot){
+      if ((c.lookoutN || 0) > 0){ c.lookoutN -= 1; }
+      else if (rand() * 100 < Math.max(3, job.hot - (eff.nerve || 0))){
+        rec.busts = (rec.busts || 0) + 1; rec.char = c; saveRec(rec);
+        return { ok:true, busted:true, msg:"THE WARDENS BROKE IT UP. Energy spent, nothing earned. NERVE keeps it rare, and a lookout from the Corner Store covers hot jobs." };
+      }
+    }
+    var pay = job.pay[0] + Math.floor(rand() * (job.pay[1] - job.pay[0] + 1));
+    pay += Math.floor((eff.hustle || 0) / 2) * job.e;
+    if (method === "ruth" && job.dual){ pay += job.dual.ruthBonus || 0; c.arc.ruthless += 1; }
+    if (method === "ally" && job.dual){ c.arc.ally += 1; }
+    if (blessed) pay = Math.round(pay * 1.25);
+    var lvlBefore = levelOf(c.xp);
+    c.xp += job.xp; c.bank += pay;
+    var lvlAfter = levelOf(c.xp), lvlUps = lvlAfter - lvlBefore;
+    if (lvlUps > 0){ c.points += 2 * lvlUps; c.en = maxEnergy(c); }
+    c.jobs[id] = c.jobs[id] || { n:0 }; c.jobs[id].n += 1;
+    var mLvl = masteryLvl(c.jobs[id].n), mWas = masteryLvl(c.jobs[id].n - 1);
+    rec.jobs = (rec.jobs || 0) + 1; rec.earned = (rec.earned || 0) + pay;
+    rec.bestJob = Math.max(rec.bestJob || 0, pay);
+    earnToday(rec, pay);
+    var loot = null;
+    if (rand() < 0.08){ loot = rollLoot(rand, false); loot.uid = "i" + (c.nextUid++); c.items.push(loot); }
+    var dealNote = "";
+    if (id === "the-fence" && !c.crateDeal && rand() < 0.12){ c.crateDeal = true; dealNote = " The Fence owes Sable a favor: your next crate is $40."; }
+    var tierBonus = 0;
+    if (!c.tierBonus[found.tier] && TIERS[found.tier].jobs.every(function(j){ return masteryLvl(((c.jobs || {})[j.id] || {}).n) >= 1; })){
+      c.tierBonus[found.tier] = true; tierBonus = 100; c.bank += 100;
+    }
+    rec.char = c; saveRec(rec);
+    var stars = ""; for (var si = 0; si < mLvl; si++) stars += "★";
+    return { ok:true, pay:pay, xp:job.xp, lvlUps:lvlUps, loot:loot, mastery:mLvl, tierBonus:tierBonus,
+      msg:"$" + pay + " banked · +" + job.xp + " XP" + (lvlUps ? " · LEVEL UP! Level " + lvlAfter + ", " + rankOf(lvlAfter) + ". Energy refilled, stat points waiting in EMPIRE." : "") +
+        (mLvl > mWas ? " · JOB MASTERED, level " + mLvl + " " + stars + "." : "") +
+        (tierBonus ? " · TIER COMPLETE: the Block respects it. +$100 bonus." : "") +
+        (loot ? " · LOOT DROPPED: " + loot.rarity + " " + loot.name + ", in your bag." : "") + dealNote };
+  }
+  function buyProp(id){
+    var p = propById(id); if (!p) return "No such property.";
+    var c = loadChar(); c.props = c.props || {};
+    var n = c.props[id] || 0;
+    if (n >= 3) return "You already run three. The Block only has so many corners.";
+    if (c.bank < p.price) return "Bank is short: " + p.name + " is $" + p.price + " and you have $" + c.bank + ".";
+    c.bank -= p.price; c.props[id] = n + 1; saveChar(c);
+    return "Bought: " + p.name + ". It pays $" + (p.price / 25) + " an hour into your take. Collect it in EMPIRE.";
+  }
+  function collectProps(){
+    var c = loadChar(), amt = Math.floor(c.propAcc || 0);
+    if (amt < 1) return { amt:0, msg:"Nothing to collect yet. Properties pay by the hour." };
+    c.propAcc = 0; c.bank += amt; saveChar(c);
+    return { amt:amt, msg:"Collected $" + amt + " from your properties. It is in your Bank." };
+  }
+  var RIVAL_NAMES = ["Vex Marlowe", "Big Umbrella", "Sister Static", "The Twins", "Marlo Creed", "Pretty Nia", "Father Ledger", "Ghost of 9th"];
+  function rivals(){
+    var c = loadChar(), lvl = levelOf(c.xp), seed = 0, t = todayKey();
+    for (var i = 0; i < t.length; i++) seed = (seed * 31 + t.charCodeAt(i)) | 0;
+    var rand = mulberry(seed ^ 0x9e37), out = [];
+    for (var k = 0; k < 5; k++){
+      var rl = Math.max(1, lvl + Math.floor(rand() * 3) - 1);
+      out.push({ name:RIVAL_NAMES[Math.floor(rand() * RIVAL_NAMES.length)], lvl:rl, atk:4 + rl * 3 + Math.floor(rand() * 8), def:4 + rl * 3 + Math.floor(rand() * 8) });
+    }
+    return out;
+  }
+  function fightOdds(idx){
+    var r = rivals()[idx]; if (!r) return 0;
+    var eff = effStats();
+    return Math.max(0.15, Math.min(0.9, 0.5 + ((eff.atk || 0) + (eff.hustle || 0) - r.def) * 0.04));
+  }
+  function fight(idx, rand){
+    rand = rand || Math.random;
+    var c = loadChar(), r = rivals()[idx];
+    if (!r) return { ok:false, msg:"No such rival." };
+    if (Math.floor(c.en) < 2) return { ok:false, msg:"A fight takes 2 energy. You have " + Math.floor(c.en) + "." };
+    c.en -= 2;
+    var rec = loadRec();
+    if (rand() < fightOdds(idx)){
+      var pay = 15 + r.lvl * 8 + Math.floor(rand() * 21), lvlBefore = levelOf(c.xp);
+      c.xp += 9; c.bank += pay;
+      var lvlUps = levelOf(c.xp) - lvlBefore;
+      if (lvlUps > 0){ c.points += 2 * lvlUps; c.en = maxEnergy(c); }
+      rec.fightsWon = (rec.fightsWon || 0) + 1; rec.earned = (rec.earned || 0) + pay; earnToday(rec, pay);
+      rec.char = c; saveRec(rec);
+      return { ok:true, win:true, pay:pay, msg:"YOU PUT " + r.name.toUpperCase() + " DOWN. +$" + pay + " · +9 XP." + (lvlUps ? " LEVEL UP!" : "") };
+    }
+    c.xp += 3; rec.char = c; saveRec(rec);
+    return { ok:true, win:false, msg:r.name + " got the better of it this time. +3 XP for the lesson. Gear up in the BAG and come back." };
+  }
+  function buySupply(kind){
+    var c = loadChar();
+    if (kind === "coffee"){
+      if (Math.floor(c.en) >= maxEnergy(c)) return "Already wired. Energy is full.";
+      if (c.bank < 20) return "Coffee is $20 and the Bank holds $" + c.bank + ".";
+      c.bank -= 20; c.en = Math.min(maxEnergy(c), c.en + 6); saveChar(c);
+      return "Strong coffee down. +6 energy. Back to work.";
+    }
+    if (kind === "lookout"){
+      if ((c.lookoutN || 0) >= 5) return "Your lookout is already booked for the next 5 hot jobs.";
+      if (c.bank < 15) return "A lookout is $15 and the Bank holds $" + c.bank + ".";
+      c.bank -= 15; c.lookoutN = 5; saveChar(c);
+      return "Lookout booked: your next 5 hot jobs cannot be busted up.";
+    }
+    return "The Corner Store does not stock that.";
+  }
   return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish, report:decisionReport, skip:skip,
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            buyCrate:buyCrate, rollLoot:rollLoot, sell:sell, unequip:unequip, worthOf:worthOf, sellPrice:sellPrice, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
-           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP,
+           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP, TIERS:TIERS, PROPS:PROPS, doJob:doJob, buyProp:buyProp, collectProps:collectProps, propRate:propRate, rivals:rivals, fight:fight, fightOdds:fightOdds, buySupply:buySupply, masteryLvl:masteryLvl, tierOpen:tierOpen, maxEnergy:maxEnergy, jobById:jobById, settle:settle,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -775,95 +915,93 @@ var ON = (function(){
 /* ================= UI ================= */
 (function(){
   function el(id){ return document.getElementById(id); }
-  function show(id){ ["homeScreen","nightScreen","endScreen"].forEach(function(x){ el(x).classList.toggle("hidden", x !== id); }); }
   function renderRec(){
-    var r = ON.rec();
-    el("recordsText").textContent = r.nights ?
-      ("Nights played: " + r.nights + " · Best night: $" + (r.best || 0) + " · Kingpin nights: " + (r.kingpins || 0) +
-       (r.lastGrade ? " · Last night: " + r.lastGrade + " ($" + r.lastCash + ")" : "") +
-       (r.daily === ON.today() ? " · Tonight's night: played ✔" : " · Tonight's night: not played yet")) :
-      "No nights yet. Your first one is waiting.";
+    var r = ON.rec(), parts = [];
+    if (r.jobs) parts.push("Jobs worked: " + r.jobs);
+    if (r.earned) parts.push("Lifetime take: $" + r.earned);
+    if (r.bestJob) parts.push("Best single job: $" + r.bestJob);
+    if (r.fightsWon) parts.push("Fights won: " + r.fightsWon);
+    if (r.busts) parts.push("Busts: " + r.busts);
+    if (r.nights) parts.push("Old-style nights: " + r.nights + " played, best $" + (r.best || 0));
+    el("recordsText").textContent = parts.length ? parts.join(" · ") : "No work yet. The job board is waiting in JOBS.";
   }
-  var cur = null;
-  function stats(){
-    var S = ON.state();
-    el("stCash").textContent = S.cash; el("stStash").textContent = S.stash; el("stHeat").textContent = S.heat;
-    el("stCard").textContent = "Job " + (S.idx + 1);
-    el("stEnergy").textContent = Math.max(0, S.energy);
-    el("heatFill").style.width = S.heat + "%";
+  var bannerMsg = ""; var propMsg = ""; var fightMsg = "";
+  function renderDash(){
+    var box = el("dashBox"); if (!box) return;
+    var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
+    var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
+    var floorXp = lvl > 1 ? ON.LEVELS[lvl - 1] : 0;
+    var xpPct = next ? Math.min(100, Math.round((c.xp - floorXp) / (next - floorXp) * 100)) : 100;
+    var en = Math.floor(c.en), max = ON.maxEnergy(c);
+    box.innerHTML = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + ON.pathShort(c) + "<br>" +
+      "XP " + c.xp + (next ? " / " + next : " (max)") +
+      '<div class="heatbar"><div class="heatfill" style="background:#2f6bc0; width:' + xpPct + '%"></div></div>' +
+      "⚡ ENERGY <b>" + en + " / " + max + "</b> <span class=\"muted\">(refills over time; leveling refills it free)</span>" +
+      '<div class="heatbar"><div class="heatfill" style="background:#f2c14e; width:' + Math.round(en / max * 100) + '%"></div></div>' +
+      "🏦 BANK <b>$" + c.bank + "</b> · ⚔️ ATK <b>" + (eff.atk || 0) + "</b> · 🛡️ DEF <b>" + (eff.def || 0) + "</b>" +
+      (bannerMsg ? '<div class="result" style="display:block;">' + bannerMsg + "</div>" : "");
   }
-  function deal(){
-    cur = ON.draw(); var S = ON.state(); stats();
-    el("cImg").src = cur.img; el("cTitle").textContent = cur.title;
-    var job = ON.JOBS[cur.id] || {e:1, xp:5};
-    var jl = cur.id === "last-call" ? "" : " ⚡ " + job.e + " energy · +" + job.xp + " XP";
-    var mStars = ON.starsOf(ON.char(), cur.id);
-    if (mStars) jl += " · mastery ★" + mStars;
-    el("cText").textContent = cur.text + jl;
-    el("cResult").style.display = "none"; el("nextBtn").classList.add("hidden");
-    var box = el("cChoices"); box.innerHTML = "";
-    if (cur.id !== "last-call" && !ON.reqMet(cur)){
-      var sb = document.createElement("button");
-      sb.innerHTML = "NOT BUILT FOR THIS ONE YET<span class=\"sub\">" + ON.reqText(cur) + " Walk on for free.</span>";
-      sb.onclick = function(){
-        var note = ON.skip(cur); stats();
-        box.innerHTML = ""; var r = el("cResult"); r.style.display = "block"; r.textContent = note;
-        var nb = el("nextBtn"); nb.classList.remove("hidden"); nb.textContent = "NEXT CARD →";
-        el("playCard").classList.remove("flash"); void el("playCard").offsetWidth; el("playCard").classList.add("flash");
-      };
-      box.appendChild(sb);
-      return;
-    }
-    cur.choices.forEach(function(ch, i){
-      var b = document.createElement("button");
-      b.innerHTML = ch.t + '<span class="sub">' + ch.s + "</span>";
-      if (ch.req){ if (ch.req.stash && S.stash < ch.req.stash) { b.disabled = true; b.innerHTML += '<span class="sub">needs ' + ch.req.stash + " bags</span>"; }
-                   if (ch.req.cash && S.cash < ch.req.cash) { b.disabled = true; b.innerHTML += '<span class="sub">needs $' + ch.req.cash + "</span>"; } }
-      b.onclick = function(){
-        var note = ON.choose(cur, i); stats();
-        box.innerHTML = ""; var r = el("cResult"); r.style.display = "block"; r.textContent = note;
-        var S2 = ON.state();
-        if (S2.busted) r.textContent += " 🔥 HEAT 100: THE RAID. Stash seized, $30 fine. The night is over.";
-        var nb = el("nextBtn"); nb.classList.remove("hidden");
-        nb.textContent = S2.over ? "SEE HOW THE NIGHT ENDS →" : "NEXT CARD →";
-        el("playCard").classList.remove("flash"); void el("playCard").offsetWidth; el("playCard").classList.add("flash");
-      };
-      box.appendChild(b);
+  function starsStr(n){ var t = ""; for (var i = 0; i < n; i++) t += "★"; return t; }
+  function renderJobs(){
+    var box = el("jobsBox"); if (!box || !box.querySelectorAll) return;
+    var c = ON.char(), eff = ON.effStats();
+    var h = '<span class="muted">Work the board. Every job costs ⚡ energy and pays cash and XP, straight into your Bank. Master a job by working it: mastery lands at 3, 8, 18 and 35 runs. Master every job in a tier to open the next, and the Block pays a $100 tier bonus. 🚨 hot jobs pay more, but the Wardens can break them up.</span>';
+    ON.TIERS.forEach(function(tier, ti){
+      var open = ON.tierOpen(ti, c);
+      h += '<div style="margin-top:14px; border-top:1px solid var(--line); padding-top:10px;"><b>' + tier.name + "</b>" + (open ? "" : " 🔒") + '<br><span class="muted">' + (open ? tier.sub : "Locked. Master every job in the tier above to open this one.") + "</span>";
+      if (open) tier.jobs.forEach(function(job){
+        var n = ((c.jobs || {})[job.id] || {}).n || 0, ml = ON.masteryLvl(n);
+        var reqs = [];
+        if (job.reqStat) reqs.push("needs " + job.reqStat.toUpperCase() + " " + job.reqN + " (you: " + (eff[job.reqStat] || 0) + ")");
+        if (job.reqSlot) reqs.push("needs a " + job.reqSlot.toUpperCase() + " piece");
+        if (job.hot) reqs.push("🚨 Wardens " + Math.max(3, job.hot - (eff.nerve || 0)) + "%");
+        h += '<div class="jobrow"><b>' + job.name + "</b> " + (ml ? '<span style="color:var(--amber)">' + starsStr(ml) + "</span> " : "") +
+          '<span class="muted">⚡' + job.e + " · $" + job.pay[0] + "-" + job.pay[1] + " · +" + job.xp + " XP" + (n ? " · worked " + n + "×" : "") + (reqs.length ? " · " + reqs.join(" · ") : "") + "</span><br>";
+        if (job.dual){
+          h += '<button class="minibtn" data-job="' + job.id + '" data-method="ally">🤝 ' + job.dual.ally.toUpperCase() + '</button> <button class="minibtn" data-job="' + job.id + '" data-method="ruth">💀 ' + job.dual.ruth.toUpperCase() + " (+$" + job.dual.ruthBonus + ")</button>";
+        } else {
+          h += '<button class="minibtn" data-job="' + job.id + '">DO THE JOB</button>';
+        }
+        h += "</div>";
+      });
+      h += "</div>";
     });
+    box.innerHTML = h;
+    box.querySelectorAll("[data-job]").forEach(function(b){ b.onclick = function(){
+      var res = ON.doJob(b.getAttribute("data-job"), b.getAttribute("data-method") || "");
+      bannerMsg = res.msg; renderChar();
+    }; });
   }
-  function endNight(){
-    var S = ON.state(); var gr = ON.finish();
-    el("endKind").textContent = S.mode === "daily" ? "TONIGHT'S NIGHT · " + ON.today() : "A FREE NIGHT";
-    el("endGrade").textContent = gr.g; el("endLine").textContent = gr.line;
-    el("endTally").textContent = "Finished with $" + S.cash + " (started with $20) · Biggest single score: $" + S.best +
-      " · Cards survived: " + S.idx + "/10" + (S.flags.debt ? " · Sable was paid her $26" : "") +
-      ". Your run: " + S.log.join(" → ");
-    el("endChar").textContent = "+" + gr.xpGain + " XP" + (gr.levelUps ? " · LEVEL UP: you are now level " + gr.level + ", " + gr.rank + ", with stat points waiting on your character card." : "") +
-      (gr.lootNames && gr.lootNames.length ? " · Loot dropped: " + gr.lootNames.join(", ") + "." : "") + " · Bank: $" + gr.bank + "." +
-      ((gr.arcTonight && (gr.arcTonight.ally || gr.arcTonight.ruthless)) ? " Tonight's path: " + gr.arcTonight.ally + " with people, " + gr.arcTonight.ruthless + " over people. Your path so far: " + gr.path : "");
-    el("shareMsg").textContent = "";
-    var rp = ON.report();
-    el("endReport").innerHTML = "Decision score: <b>" + rp.score + "% · " + rp.title + "</b><br>" +
-      "Luck: " + (rp.luck > 2 ? "+$" + rp.luck + ", the dice were kind" : rp.luck < -2 ? "-$" + Math.abs(rp.luck) + ", the dice were cruel" : "even, the dice minded their business") + "<br><br>" +
-      rp.rows.map(function(r){ return (r.wasBest ? "✓ " : "✗ ") + "<b>" + r.title + "</b>: you chose \"" + r.chose + "\"" +
-        (r.wasBest ? " (the best play)" : " · best was \"" + r.best + "\""); }).join("<br>");
-    show("endScreen");
+  function renderProps(){
+    var box = el("propsBox"); if (!box || !box.querySelectorAll) return;
+    var c = ON.char(), rate = ON.propRate(c);
+    var h = '<span class="muted">Properties are the empire paying you back. Each one pays every hour, working or not, with up to a day banked. You can run up to three of each.</span><br><br>';
+    h += "YOUR TAKE: <b>$" + Math.floor(c.propAcc || 0) + "</b> waiting" + (rate ? " · earning $" + rate + " an hour" : "") + ' <button class="minibtn" data-collect="1">COLLECT</button>';
+    ON.PROPS.forEach(function(p){
+      var n = (c.props || {})[p.id] || 0;
+      h += "<br><b>" + p.name + "</b> · $" + p.price + " · pays $" + (p.price / 25) + "/hr" + (n ? " · <b>you run " + n + "</b>" : "") +
+        (n < 3 ? ' <button class="minibtn" data-prop="' + p.id + '">BUY</button>' : " · maxed");
+    });
+    if (propMsg) h += "<br><br><b>" + propMsg + "</b>";
+    box.innerHTML = h;
+    box.querySelectorAll("[data-prop]").forEach(function(b){ b.onclick = function(){ propMsg = ON.buyProp(b.getAttribute("data-prop")); renderChar(); }; });
+    box.querySelectorAll("[data-collect]").forEach(function(b){ b.onclick = function(){ var r = ON.collectProps(); propMsg = r.msg; if (r.amt) bannerMsg = r.msg; renderChar(); }; });
   }
-  el("nextBtn").onclick = function(){ if (ON.state().over) endNight(); else deal(); };
-  el("dailyBtn").onclick = function(){ ON.start("daily"); show("nightScreen"); deal(); };
-  el("freeBtn").onclick = function(){ ON.start("free"); show("nightScreen"); deal(); };
-  el("againBtn").onclick = function(){ ON.start(ON.state().mode); show("nightScreen"); deal(); };
-  el("homeBtn").onclick = function(){ renderRec(); show("homeScreen"); };
-  el("shareBtn").onclick = function(){
-    var S = ON.state(); var r = ON.rec();
-    var rp2 = ON.report();
-    var txt = "🌃 ONE NIGHT · " + r.lastGrade + " · $" + S.cash + " · " + ON.rankOf(ON.levelOf(ON.char().xp)) + " · " + ON.pathShort(ON.char()) +
-      " · Decisions " + rp2.score + "% · Your night: https://dogparkgames.github.io/one-night/";
-    function done(){ el("shareMsg").textContent = "Night Card copied. Paste it anywhere."; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
-    else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); done(); }
-  };
-  renderRec();
+  function renderFight(){
+    var box = el("fightBox"); if (!box || !box.querySelectorAll) return;
+    var eff = ON.effStats();
+    var h = '<span class="muted">Today\'s rivals on the Block. A fight costs ⚡2. Your fighting strength is your loadout ATK plus your HUSTLE, against their DEF. Winners take cash and XP. Fresh rivals every morning.</span><br>';
+    h += "<br>YOUR FIGHT: ⚔️ <b>" + ((eff.atk || 0) + (eff.hustle || 0)) + "</b> <span class=\"muted\">(ATK " + (eff.atk || 0) + " + HUSTLE " + (eff.hustle || 0) + ")</span>";
+    ON.rivals().forEach(function(r, i){
+      var p = Math.round(ON.fightOdds(i) * 100);
+      h += '<div class="jobrow"><b>' + r.name + '</b> <span class="muted">Level ' + r.lvl + " · ATK " + r.atk + " · DEF " + r.def + " · your odds " + p + '%</span> <button class="minibtn" data-fight="' + i + '">FIGHT</button></div>';
+    });
+    if (fightMsg) h += "<br><b>" + fightMsg + "</b>";
+    box.innerHTML = h;
+    box.querySelectorAll("[data-fight]").forEach(function(b){ b.onclick = function(){ var res = ON.fight(parseInt(b.getAttribute("data-fight"), 10)); fightMsg = res.msg; bannerMsg = res.msg; renderChar(); }; });
+    var pb = el("postBoardBtn"), pm = el("postMsg");
+    if (pb){ var m = member(); pb.style.display = m ? "block" : "none"; if (pm) pm.textContent = m ? "" : "Claim your @name in the JOBS tab and you can post your day to the Board."; }
+  }
 
   var gearMsg = ""; var storeMsg = "";
   function itemLine(it){
@@ -872,7 +1010,7 @@ var ON = (function(){
   }
   function renderChar(){
     if (!el("charBox").querySelectorAll) return;
-    var wb = el("welcomeBox"); if (wb) wb.classList.toggle("hidden", (ON.rec().nights || 0) > 0);
+    var wb = el("welcomeBox"); if (wb) wb.classList.toggle("hidden", (ON.rec().nights || 0) > 0 || (ON.rec().jobs || 0) > 0);
     var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
     var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
     var h = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + c.xp + " XP" +
@@ -882,7 +1020,7 @@ var ON = (function(){
     var chap = ON.chapterOf(lvl);
     h += "YOUR STORY · Chapter: <b>" + chap.title + "</b><br><span class=\"muted\">" + chap.text + "</span><br>" +
       "YOUR PATH: <b>" + ON.pathOf(c) + "</b> <span class=\"muted\">(with people: " + ((c.arc && c.arc.ally) || 0) + " · over people: " + ((c.arc && c.arc.ruthless) || 0) + ")</span><br><br>";
-    [["hustle","HUSTLE","every sale pays +$1 per 2"],["nerve","NERVE","heat gains shrink, risks run steadier"],["connect","CONNECT","Sable charges you less"]].forEach(function(row){
+    [["hustle","HUSTLE","every job pays more, and it is your fighting strength"],["nerve","NERVE","Wardens bust hot jobs less, and fights run steadier"],["connect","CONNECT","opens doors: the Informant takes CONNECT 2"]].forEach(function(row){
       var base = c.stats[row[0]], bonus = eff[row[0]] - base;
       h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
         (c.points > 0 ? ' <button class="minibtn" data-plus="' + row[0] + '">+ ADD A POINT</button>' : "") + '<br><span class="muted">' + row[2] + "</span><br>";
@@ -913,19 +1051,19 @@ var ON = (function(){
     });
     if (gearMsg) g += "<br><b>" + gearMsg + "</b>";
     el("sableBox").innerHTML = g;
-    var st = '<span class="muted">Supplies for tonight. Buy before the night starts; they apply on their own when it does.</span><br><br>' +
-      "SUPPLY BAGS: +3 bags at the start of your next night. <b>$20</b> " + (c.prep.bags ? "· <b>READY FOR TONIGHT</b>" : '<button class="minibtn" data-prep="bags">BUY</button>') + "<br>" +
-      "A LOOKOUT'S NUMBER: a lookout on the corner for your next night, heat gains cut. <b>$15</b> " + (c.prep.lookout ? "· <b>READY FOR TONIGHT</b>" : '<button class="minibtn" data-prep="lookout">BUY</button>') + "<br>";
+    var st = '<span class="muted">Working supplies, paid from the Bank.</span><br><br>' +
+      "STRONG COFFEE: +6 ⚡ energy, right now. <b>$20</b> " + '<button class="minibtn" data-supply="coffee">DRINK</button>' + "<br>" +
+      "A LOOKOUT'S NUMBER: your next 5 hot jobs cannot be busted up. <b>$15</b> " + (c.lookoutN ? "· <b>BOOKED (" + c.lookoutN + " left)</b> " : "") + '<button class="minibtn" data-supply="lookout">BOOK</button>' + "<br>";
     if (storeMsg) st += "<br><b>" + storeMsg + "</b>";
     el("storeBox").innerHTML = st;
-    el("bankBox").innerHTML = "YOUR BANK: <b>$" + c.bank + "</b><br><span class=\"muted\">Cash you finish a night with banks here at dawn. The shops draw from the Bank, never from tonight's pocket.</span>";
+    el("bankBox").innerHTML = "YOUR BANK: <b>$" + c.bank + "</b><br><span class=\"muted\">Every dollar lands here: jobs, fights, property takes, sell-backs. Every shop draws from it.</span>";
     el("charBox").querySelectorAll("[data-plus]").forEach(function(b){ b.onclick = function(){ ON.allocate(b.getAttribute("data-plus")); renderChar(); }; });
     el("charBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
     el("sableBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
     el("sableBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
     el("sableBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCrate(inp ? inp.value : ""); renderChar(); }; });
-    el("storeBox").querySelectorAll("[data-prep]").forEach(function(b){ b.onclick = function(){ storeMsg = ON.buyPrep(b.getAttribute("data-prep")); renderChar(); }; });
-    renderBag();
+    el("storeBox").querySelectorAll("[data-supply]").forEach(function(b){ b.onclick = function(){ storeMsg = ON.buySupply(b.getAttribute("data-supply")); renderChar(); }; });
+    renderBag(); renderDash(); renderJobs(); renderProps(); renderFight(); renderRec();
   }
   function renderBag(){
     var box = el("bagBox"); if (!box || !box.querySelectorAll) return;
@@ -946,13 +1084,13 @@ var ON = (function(){
     box.querySelectorAll("[data-sell]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.sell(b.getAttribute("data-sell")); renderChar(); }; });
   }
   function showTab(name){
-    ["Block","Empire","Stores","Bag"].forEach(function(t){
+    ["Jobs","Empire","Fight","Stores","Bag"].forEach(function(t){
       var p = el("tab" + t); if (p) p.classList.toggle("hidden", t !== name);
       var b = el("tabBtn" + t); if (b) b.classList.toggle("tabon", t === name);
     });
     window.scrollTo(0, 0);
   }
-  ["Block","Empire","Stores","Bag"].forEach(function(t){ var b = el("tabBtn" + t); if (b) b.onclick = function(){ showTab(t); }; });
+  ["Jobs","Empire","Fight","Stores","Bag"].forEach(function(t){ var b = el("tabBtn" + t); if (b) b.onclick = function(){ showTab(t); }; });
   renderChar();
 
   /* ===== the Brain: board, membership, the Word ===== */
@@ -1009,9 +1147,9 @@ var ON = (function(){
       if (!res.ok){ bt.textContent = "The board is quiet tonight."; return; }
       var lines = [];
       if (res.board && res.board.length){
-        lines.push("TONIGHT:");
+        lines.push("TODAY:");
         res.board.forEach(function(x, i){ lines.push((i + 1) + ". @" + x.username + " · " + x.grade + " · $" + x.cash); });
-      } else lines.push("No member has posted tonight's night yet. The top spot is empty and it has your name's shape.");
+      } else lines.push("No member has posted a day yet. The top spot is empty and it has your name's shape.");
       if (res.wall && res.wall.length) lines.push("KINGPIN WALL: " + res.wall.map(function(w){ return "@" + w.username + " ×" + w.kingpins; }).join(" · "));
       if (res.recent && res.recent.length) lines.push("LATEST: " + res.recent.slice(0, 3).map(function(x){ return "@" + x.username + " " + x.grade + " $" + x.cash; }).join(" · "));
       bt.innerHTML = lines.join("<br>");
@@ -1020,36 +1158,27 @@ var ON = (function(){
   el("boardBtn").onclick = renderBoard;
   function renderWord(){
     var r = uiRec(), st = el("wordStatus");
-    if (r.wordWeek === ON.weekStamp()){ st.innerHTML = "⭐ <b>Blessed this week.</b> Your nights start with $35 and 6 bags."; }
+    if (r.wordWeek === ON.weekStamp()){ st.innerHTML = "⭐ <b>Blessed this week.</b> Every job pays +25%."; }
     else st.textContent = "Not redeemed yet this week. The word is in this week's story on the blog.";
   }
   el("wordBtn").onclick = function(){
     var w = el("wordInput").value.trim().toUpperCase();
     if (w === ON.weekWord()){ var r = uiRec(); r.wordWeek = ON.weekStamp(); uiSave(r); renderWord();
-      el("wordStatus").innerHTML = "⭐ <b>That is the word.</b> Blessed all week: $35 and 6 bags to start every night."; }
+      el("wordStatus").innerHTML = "⭐ <b>That is the word.</b> Blessed all week: every job pays +25%."; ON.bless(true); }
     else el("wordStatus").textContent = "Not this week's word. It is hiding in the story, in plain sight.";
   };
   el("postBoardBtn").onclick = function(){
     var m = member(); if (!m) return;
-    var S = ON.state(), r = ON.rec();
+    var r = ON.rec(), c = ON.char();
+    var earned = (r.day && r.day.date === ON.today()) ? r.day.earn : 0;
     el("postMsg").textContent = "Posting...";
     brainPost({ action:"postNight", username:m.username, token:m.token,
-      night:{ mode:S.mode, date:ON.today(), cash:S.cash, grade:r.lastGrade, best:S.best } }).then(function(res){
-      el("postMsg").textContent = res.ok ? "Posted. The Board knows your night, @" + m.username + "." : ("Hmm: " + (res.why || "could not post"));
+      night:{ mode:"daily", date:ON.today(), cash:earned, grade:ON.rankOf(ON.levelOf(c.xp)), best:earned } }).then(function(res){
+      el("postMsg").textContent = res.ok ? "Posted. The Board has your day, @" + m.username + ": $" + earned + " earned today." : ("Hmm: " + (res.why || "could not post"));
       if (res.ok) renderBoard();
-    }).catch(function(){ el("postMsg").textContent = "The Brain did not answer. Your night is still saved on this device."; });
+    }).catch(function(){ el("postMsg").textContent = "The Brain did not answer. Your day is still saved on this device."; });
   };
-  var _endNight = endNight;
-  endNight = function(){
-    _endNight();
-    var m = member();
-    el("postBoardBtn").style.display = m ? "block" : "none";
-    el("postMsg").textContent = m ? "" : "Claim your @name on the home screen and your nights can join the Board.";
-  };
-  ["dailyBtn","freeBtn"].forEach(function(id){
-    var b = el(id), old = b.onclick;
-    b.onclick = function(){ ON.bless(uiRec().wordWeek === ON.weekStamp()); old(); };
-  });
+  ON.bless(uiRec().wordWeek === ON.weekStamp());
   renderMember(); renderBoard(); renderWord();
 })();
 </script>
