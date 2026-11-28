@@ -126,6 +126,10 @@
     <h2>THE TALLY</h2>
     <p class="muted" id="endTally"></p>
   </div>
+  <div class="card">
+    <h2>THE PERFECT NIGHT REPORT</h2>
+    <p class="muted" id="endReport"></p>
+  </div>
   <button class="goldbtn" id="postBoardBtn" style="display:none;">📋 POST MY NIGHT TO THE BOARD</button>
   <p class="muted center" id="postMsg"></p>
   <button class="goldbtn" id="shareBtn">📤 SHARE MY NIGHT CARD</button>
@@ -156,7 +160,8 @@ var ON = (function(){
       text:"Rosa is slammed and her window hand just quit. She looks at you like you are a answer to a prayer.",
       choices:[
         { t:"Work her window", s:"+$30 · heat -4 · honest money", d:{c:30,h:-4}, note:"Apron on, head down. Rosa pays cash and the Block sees you working, not dealing." },
-        { t:"Work her crowd instead", s:"+$45 · stash -3 · heat +10", req:{stash:3}, d:{c:45,s:-3,h:10}, note:"Her whole line buys. Rosa sees it. Rosa says nothing. That is worse." } ] },
+        { t:"Work her crowd instead", s:"+$45 · stash -3 · heat +10", req:{stash:3}, d:{c:45,s:-3,h:10}, flag:"rosaStiff", note:"Her whole line buys. Rosa sees it. Rosa says nothing. That is worse." },
+        { t:"Slip Rosa a bag for her regulars", s:"stash -1 · heat -8 · she remembers kindness", req:{stash:1}, d:{s:-1,h:-8}, flag:"rosaFriend", note:"One bag, gifted where it counts. Rosa's memory is a savings account." } ] },
     { id:"lou-coin", img:"eff-spark.jpg", title:"Old Lou's Coin",
       text:"Old Lou has been on this corner longer than the corner. He holds up a coin. \"Ten dollars. Double or nothing. One flip.\"",
       choices:[
@@ -174,17 +179,24 @@ var ON = (function(){
         { t:"Lay low an hour", s:"heat -20 · lose the moment", d:{h:-20}, note:"You sit in Rosa's back room smelling of soup until the boots fade." },
         { t:"Keep dealing through it", s:"risk: big money or a shakedown", risk:{p:0.35, good:{c:30,h:8}, bad:{c:-40,h:-999},
             gn:"Bold as brass and twice as lucky. The patrol passes a fortune in motion.",
-            bn:"SHAKEDOWN. They take $40, half your stash, and your dignity. Heat resets while you catch your breath.", badFx:"shakedown"} } ] },
+            bn:"SHAKEDOWN. They take $40, half your stash, and your dignity. Heat resets while you catch your breath.", badFx:"shakedown"} },
+        { t:"Bribe the patrol", s:"risk: -$25 and they walk on, or they mark you", req:{cash:25}, risk:{p:0.25, good:{c:-25,h:-30}, bad:{c:-25,h:12},
+            gn:"The envelope changes hands. The boots turn a corner they did not need to turn.",
+            bn:"They take the envelope AND your description. The Block goes quiet around you."} } ] },
     { id:"bulk-buyer", img:"ing-ironbark.jpg", title:"The Bulk Buyer", when:function(st){ return st.stash >= 5; },
       text:"A quiet man with a clean car and dirty money. He does not haggle. He buys in weight or not at all.",
       choices:[
         { t:"Sell him 6 bags", s:"+$90 · stash -6 · heat +14", req:{stash:6}, d:{c:90,s:-6,h:14}, note:"Ninety dollars, hand to hand. The clean car rolls away and the whole block exhales." },
-        { t:"Sell him 3 bags", s:"+$40 · stash -3 · heat +7", req:{stash:3}, d:{c:40,s:-3,h:7}, note:"He respects the caution. He also remembers it." } ] },
+        { t:"Sell him 3 bags", s:"+$40 · stash -3 · heat +7", req:{stash:3}, d:{c:40,s:-3,h:7}, note:"He respects the caution. He also remembers it." },
+        { t:"Sell him everything you have", s:"$13 a bag, all of it", sellAll:13 } ] },
     { id:"sable-price", img:"ing-voidcap.jpg", title:"Sable's Price", when:function(st){ return st.stash <= 2; },
       text:"Your stash is thin and Sable knows it before you say a word. Her prices are a tax on desperation.",
       choices:[
         { t:"Buy 5 bags at $7", s:"-$35 · stash +5", req:{cash:35}, d:{c:-35,s:5}, note:"Restocked. Sable smiles like a ledger closing." },
-        { t:"Take her front", s:"stash +4 · you owe her $20 at night's end", d:{s:4}, flag:"debt", note:"Four bags, no cash down. Sable collects at dawn, one way or another. The night will take $20 before it grades you." } ] },
+        { t:"Take her front", s:"stash +4 · you owe her $20 at night's end", d:{s:4}, flag:"debt", note:"Four bags, no cash down. Sable collects at dawn, one way or another: $20, plus $6 interest if she has to wait for it." },
+        { t:"Haggle her down", s:"risk: 5 bags at $28, or her spite price $42", req:{cash:42}, risk:{p:0.4, good:{c:-28,s:5}, bad:{c:-42,s:5},
+            gn:"For one second, Sable almost respects you. Five bags, twenty-eight dollars.",
+            bn:"Her smile prices your desperation at $42 for the same five bags. You pay it. You need them."} } ] },
     { id:"rainy-rush", img:"eff-bloom.jpg", title:"Rainy Rush",
       text:"The rain drives everyone under the awnings and the whole block gets thirsty at once. Prices are whatever you say they are.",
       choices:[
@@ -200,13 +212,14 @@ var ON = (function(){
     { id:"roses-favor", img:"ing-duskberry.jpg", title:"Mama Rose's Favor",
       text:"Mama Rose needs a package carried three blocks and she only trusts blood or fools. Tonight, you qualify as one of them.",
       choices:[
-        { t:"Run her errand", s:"heat -10 · her blessing: next sale +$10", d:{h:-10}, flag:"favor", note:"Three quiet blocks. Rose's blessing rides with you: your next earning sale pays $10 more." },
+        { t:"Run her errand", s:"heat -10 · her blessing: next sale +$10", d:{h:-10}, flag:"favor", flag2:"roseKin", note:"Three quiet blocks. Rose's blessing rides with you: your next earning sale pays $10 more." },
         { t:"Not tonight, Rose", s:"nothing changes", d:{}, note:"She nods like she expected it. That nod costs more than the errand would have." } ] },
     { id:"rival-corner", img:"ing-peppercress.jpg", title:"The Rival",
       text:"Somebody new is working your corner's far end at two dollars under you, and the block is drifting his way.",
       choices:[
         { t:"Match his price, sell 3", s:"+$27 · stash -3 · heat +4", req:{stash:3}, d:{c:27,s:-3,h:4}, note:"Thinner money, but the corner remembers whose it is." },
-        { t:"Move corners, sell 1 quiet", s:"+$12 · stash -1 · heat -8", req:{stash:1}, d:{c:12,s:-1,h:-8}, note:"New shadows, cooler air. One sale, no audience." } ] },
+        { t:"Move corners, sell 1 quiet", s:"+$12 · stash -1 · heat -8", req:{stash:1}, d:{c:12,s:-1,h:-8}, note:"New shadows, cooler air. One sale, no audience." },
+        { t:"Team up, split the block", s:"+$18 · stash -2 · heat -4 · his runners boost your next sale", req:{stash:2}, d:{c:18,s:-2,h:-4}, flag:"partner", note:"Two corners, one block, no war. His runners talk you up all night: your next sale pays $6 more." } ] },
     { id:"dropped-pouch", img:"ing-ghostroot.jpg", title:"A Dropped Pouch",
       text:"Under the bench, half in a puddle: a pouch with three bags in it. Somebody's whole night, dropped. Nobody saw it fall. Nobody but you.",
       choices:[
@@ -223,12 +236,14 @@ var ON = (function(){
       text:"The rain stops. The block breathes. For one hour, nothing is happening anywhere, and that is its own kind of gift.",
       choices:[
         { t:"Rest", s:"heat -15", d:{h:-15}, note:"You sit, you breathe, you become furniture. The Wardens walk past a statue." },
-        { t:"Watch the block", s:"heat -5 · sharp: your next risk turns lucky", d:{h:-5}, flag:"sharp", note:"You map every camera, every patrol gap, every runner. Your next gamble will land on its feet." } ] },
+        { t:"Watch the block", s:"heat -5 · sharp: your next risk turns lucky", d:{h:-5}, flag:"sharp", note:"You map every camera, every patrol gap, every runner. Your next gamble will land on its feet." },
+        { t:"Count it, pack it tight", s:"heat -8 · packed: your next sale +$5", d:{h:-8}, flag:"packed", note:"Every bag counted, every fold tight. A tidy stash sells like a reputation: your next sale pays $5 more." } ] },
     { id:"the-whale", img:"ing-truffle.jpg", title:"The Whale", when:function(st){ return st.idx >= 7; },
       text:"Late night, long coat, real money. Five bags at twenty each, no names, no second meeting. This is the one they tell stories about.",
       choices:[
         { t:"Sell him 5 bags", s:"+$100 · stash -5 · heat +16", req:{stash:5}, d:{c:100,s:-5,h:16}, note:"A hundred dollars changes hands like a secret. The night will remember this, and so will the Wardens." },
-        { t:"Too hot. Pass.", s:"heat -4 · the story gets away", d:{h:-4}, note:"He shrugs and becomes a rumor. You keep your freedom and your poverty." } ] }
+        { t:"Too hot. Pass.", s:"heat -4 · the story gets away", d:{h:-4}, note:"He shrugs and becomes a rumor. You keep your freedom and your poverty." },
+        { t:"Sell him 3, keep a reserve", s:"+$60 · stash -3 · heat +9", req:{stash:3}, d:{c:60,s:-3,h:9}, note:"Three bags at whale price and a reserve still in hand for the walk home. Greed, rationed." } ] }
   ];
   var LAST = { id:"last-call", img:"hero.jpg", title:"Last Call",
     text:"The sky goes the color of old bruises. Dawn is coming and the night is done asking questions. What is left in the bag?",
@@ -254,7 +269,7 @@ var ON = (function(){
     var deck = POOL.slice();
     for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
     S = { mode:mode, rng:rand, cash:(blessed ? 35 : 20), stash:(blessed ? 6 : 5), heat:10, idx:0, deck:deck, used:{},
-          flags:{}, busted:false, over:false, best:0, log:[] };
+          flags:{}, busted:false, over:false, best:0, log:[], report:[], luck:0 };
     return S;
   }
   function drawNext(){
@@ -267,48 +282,125 @@ var ON = (function(){
     }
     var q = POOL[13]; S.used[q.id] = 1; return q;
   }
-  function applyDelta(d){
+  function applyDeltaTo(st, d){
     if (!d) return;
-    if (d.c) { S.cash += d.c; if (d.c > S.best) S.best = d.c; }
-    if (d.s) S.stash = Math.max(0, S.stash + d.s);
-    if (d.h) { var dh = d.h; if (dh > 0 && S.flags.lookout) dh = Math.max(0, dh - 3); S.heat = clamp(S.heat + dh, 0, 100); }
+    if (d.c) st.cash += d.c;
+    if (d.s) st.stash = Math.max(0, st.stash + d.s);
+    if (d.h) { var dh = d.h; if (dh > 0 && st.flags.lookout) dh = Math.max(0, dh - 3); st.heat = clamp(st.heat + dh, 0, 100); }
+  }
+  function valueOf(st){
+    var v = st.cash + st.stash * 9;
+    if (st.heat >= 85) v -= (st.heat - 85) * 0.6;
+    if (st.flags.debt) v -= 26;
+    if (st.flags.favor) v += 8;
+    if (st.flags.lookout) v += 5;
+    if (st.flags.sharp) v += 5;
+    if (st.flags.partner) v += 4;
+    if (st.flags.packed) v += 3;
+    if (st.busted) v -= 40;
+    return v;
+  }
+  function applyChoice(card, ch, st, rand){
+    var note = "", earned = 0, gain = 0, stiffed = false;
+    if (ch.sellAll){
+      var units = st.stash, total = units * ch.sellAll;
+      if (ch.risk){
+        var badSA = rand() < ch.risk.p;
+        if (badSA && st.flags.sharp){ badSA = false; st.flags.sharp = false; note = "(Your homework pays off: he was about to waste your night.) "; }
+        if (badSA){ note += ch.risk.bn; applyDeltaTo(st, ch.risk.bad); total = 0; }
+        else { note += ch.risk.gn; st.cash += total; st.stash = 0; applyDeltaTo(st, {h:10}); earned = total; gain = total; }
+      } else {
+        st.cash += total; st.stash = 0; applyDeltaTo(st, {h:12}); earned = total; gain = total;
+        note = "Every last bag: " + units + " at $" + ch.sellAll + ", $" + total + " hand to hand. The buyer rolls away heavy.";
+      }
+      if (earned > 0 && st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
+      if (earned > 0 && st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
+      if (earned > 0 && st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+    } else if (ch.sellRest){
+      var take = st.stash * ch.sellRest; st.cash += take; st.stash = 0; gain = take;
+      note = ch.note + (take > 0 ? " +$" + take + "." : " Nothing left to sell.");
+    } else if (ch.risk){
+      var p = ch.risk.p;
+      if (card.id === "warden-patrol" && st.flags.lookout) p = Math.max(0.05, p - 0.15);
+      var bad = rand() < p;
+      if (bad && st.flags.sharp){ bad = false; st.flags.sharp = false; note = "(Your homework pays off: that was about to go wrong.) "; }
+      if (bad){ note += ch.risk.bn; if (ch.risk.badFx === "shakedown"){ st.cash = Math.max(0, st.cash - 40); st.stash = Math.floor(st.stash / 2); st.heat = 40; }
+        else applyDeltaTo(st, ch.risk.bad); }
+      else { note += ch.risk.gn; applyDeltaTo(st, ch.risk.good); if (ch.risk.good && ch.risk.good.c > 0){ earned = ch.risk.good.c; gain = earned; } }
+      if (earned > 0 && st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
+      if (earned > 0 && st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
+      if (earned > 0 && st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+    } else {
+      var dd = ch.d;
+      if (card.id === "roses-favor" && ch.flag === "favor" && st.flags.rosaStiff){
+        stiffed = true;
+        applyDeltaTo(st, {h:-5});
+        note = ch.note + " But word travels: Rose is still cool about you working Rosa's crowd. No blessing tonight.";
+      } else if (card.id === "roses-favor" && ch.flag === "favor" && st.flags.rosaFriend){
+        applyDeltaTo(st, dd); st.cash += 10; gain = 10;
+        note = ch.note + " And Rosa told her about the bag you gifted: the errand pays $10 cash too.";
+      } else {
+        applyDeltaTo(st, dd); note = ch.note; if (dd && dd.c > 0){ earned = dd.c; gain = earned; }
+      }
+      if (card.id === "first-buyer" && st.flags.roseKin && earned > 0){
+        st.cash += 8; st.flags.roseKin = false; note += " The buyer is Rose's nephew: family price, plus $8 for her name.";
+      }
+      if (earned > 0 && st.flags.favor){ st.cash += 10; st.flags.favor = false; note += " Rose's blessing adds $10."; }
+      if (earned > 0 && st.flags.partner){ st.cash += 6; st.flags.partner = false; note += " Your partner's corner adds $6."; }
+      if (earned > 0 && st.flags.packed){ st.cash += 5; st.flags.packed = false; note += " Packed tight and counted: $5 more shook loose."; }
+    }
+    if (ch.flag && !stiffed) st.flags[ch.flag] = true;
+    if (ch.flag2 && !stiffed) st.flags[ch.flag2] = true;
+    if (st.heat >= 100 && !st.busted){ st.busted = true; st.stash = 0; st.cash = Math.max(0, st.cash - 30); }
+    return { note: note, gain: gain };
+  }
+  function cloneState(){
+    var f = {}; for (var k in S.flags) f[k] = S.flags[k];
+    return { cash:S.cash, stash:S.stash, heat:S.heat, flags:f, busted:S.busted };
+  }
+  function evalChoice(card, ch){
+    var base = valueOf(S), tot = 0, K = 25;
+    var rand = mulberry(hashStr(card.id + ":" + S.idx + ":" + ch.t));
+    for (var i = 0; i < K; i++){ var st = cloneState(); applyChoice(card, ch, st, rand); tot += valueOf(st); }
+    return tot / K - base;
   }
   function choose(card, ci){
-    var ch = card.choices[ci], note = "", d = null;
-    if (ch.sellAll){
-      var units = S.stash, total = units * ch.sellAll;
-      var badSA = S.rng() < ch.risk.p;
-      if (badSA && S.flags.sharp){ badSA = false; S.flags.sharp = false; note = "(Your homework pays off: he was about to waste your night.) "; }
-      if (badSA){ note += ch.risk.bn; applyDelta(ch.risk.bad); total = 0; }
-      else { note += ch.risk.gn; S.cash += total; if (total > S.best) S.best = total; S.stash = 0; applyDelta({h:10}); }
-      if (!badSA && total > 0 && S.flags.favor){ S.cash += 10; S.flags.favor = false; note += " Rose's blessing adds $10."; }
-    } else if (ch.sellRest){
-      var take = S.stash * ch.sellRest; S.cash += take; if (take > S.best) S.best = take; S.stash = 0; note = ch.note + (take > 0 ? " +$" + take + "." : " Nothing left to sell.");
-    } else if (ch.risk){
-      var bad = S.rng() < ch.risk.p;
-      if (bad && S.flags.sharp){ bad = false; S.flags.sharp = false; note = "(Your homework pays off: that was about to go wrong.) "; }
-      if (bad){ note += ch.risk.bn; if (ch.risk.badFx === "shakedown"){ S.cash = Math.max(0, S.cash - 40); S.stash = Math.floor(S.stash / 2); S.heat = 40; }
-        else applyDelta(ch.risk.bad); }
-      else { note += ch.risk.gn; applyDelta(ch.risk.good); d = ch.risk.good; }
-      if (!bad && d && d.c > 0 && S.flags.favor){ S.cash += 10; S.flags.favor = false; note += " Rose's blessing adds $10."; }
-    } else {
-      applyDelta(ch.d); note = ch.note; d = ch.d;
-      if (d && d.c > 0 && S.flags.favor){ S.cash += 10; S.flags.favor = false; note += " Rose's blessing adds $10."; }
-    }
-    if (ch.flag) S.flags[ch.flag] = true;
+    var ch = card.choices[ci];
+    var evs = [], bestI = -1, bestEV = -1e9;
+    card.choices.forEach(function(c2, i2){
+      if (c2.req && ((c2.req.stash && S.stash < c2.req.stash) || (c2.req.cash && S.cash < c2.req.cash))){ evs.push(null); return; }
+      var ev = evalChoice(card, c2); evs.push(ev);
+      if (ev > bestEV){ bestEV = ev; bestI = i2; }
+    });
+    var vBefore = valueOf(S);
+    var res = applyChoice(card, ch, S, S.rng);
+    if (res.gain > S.best) S.best = res.gain;
+    var chosenEV = (evs[ci] == null ? 0 : evs[ci]);
+    S.luck += (valueOf(S) - vBefore) - chosenEV;
+    S.report.push({ title: card.title, chose: ch.t, best: (bestI >= 0 ? card.choices[bestI].t : ch.t),
+                    ev: chosenEV, bestEv: (bestI >= 0 ? bestEV : chosenEV), wasBest: bestI === ci });
     S.log.push(card.title + ": " + ch.t);
     S.idx += 1;
-    if (S.heat >= 100 && !S.busted){ S.busted = true; S.stash = 0; S.cash = Math.max(0, S.cash - 30); }
     if (S.busted || S.idx >= 10) S.over = true;
-    return note;
+    return res.note;
+  }
+  function decisionReport(){
+    var rows = S.report, sumC = 0, sumB = 0;
+    rows.forEach(function(r){ sumC += r.ev; sumB += r.bestEv; });
+    var score;
+    if (sumB > 0.5) score = Math.round(100 * sumC / sumB);
+    else score = rows.every(function(r){ return r.wasBest; }) ? 100 : 75;
+    score = Math.max(0, Math.min(100, score));
+    var title = score >= 95 ? "RAN IT PERFECT" : score >= 85 ? "SHARP NIGHT" : score >= 70 ? "LEFT MONEY ON THE TABLE" : score >= 50 ? "THE NIGHT PUSHED BACK" : "THE NIGHT PLAYED YOU";
+    return { rows: rows, score: score, title: title, luck: Math.round(S.luck) };
   }
   function grade(){
-    if (S.flags.debt && !S.debtPaid){ S.cash -= 20; S.debtPaid = true; }
-    if (S.busted) return { g:"BUSTED", line:"The Wardens raided at heat 100. Stash gone, $30 fine, and a story you will tell carefully." };
-    if (S.cash <= 10) return { g:"BROKE", line:"The night took more than it gave. The corner will be there tomorrow. So will you." };
-    if (S.cash <= 59) return { g:"SURVIVED", line:"Rent is still rent, but you walked home with your freedom and a little more than you started with." };
-    if (S.cash <= 149) return { g:"CAME UP", line:"A real night's work. The block noticed, the stash moved, and you are still standing." };
-    return { g:"KINGPIN", line:"One night, one legend. They will tell this one at Rosa's truck for a month." };
+    if (S.flags.debt && !S.debtPaid){ S.cash -= 26; S.debtPaid = true; }
+    if (S.busted) return { g:"BUSTED", line:"The Wardens raided at heat 100. Stash gone, $30 fine, and a story you will tell carefully." + (S.debtPaid ? " Sable still collected her $26 at the door: the $20 front, plus $6 for the wait." : "") };
+    if (S.cash <= 10) return { g:"BROKE", line:"The night took more than it gave. The corner will be there tomorrow. So will you." + (S.debtPaid ? " Sable took her $26 first: the $20 front, plus $6 interest." : "") };
+    if (S.cash <= 59) return { g:"SURVIVED", line:"Rent is still rent, but you walked home with your freedom and a little more than you started with." + (S.debtPaid ? " Sable took her $26 first: the $20 front, plus $6 interest." : "") };
+    if (S.cash <= 149) return { g:"CAME UP", line:"A real night's work. The block noticed, the stash moved, and you are still standing." + (S.debtPaid ? " Sable took her $26 first: the $20 front, plus $6 interest." : "") };
+    return { g:"KINGPIN", line:"One night, one legend. They will tell this one at Rosa's truck for a month." + (S.debtPaid ? " Sable took her $26 first: the $20 front, plus $6 interest." : "") };
   }
   function finish(){
     var gr = grade();
@@ -320,7 +412,7 @@ var ON = (function(){
     saveRec(rec);
     return gr;
   }
-  return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish,
+  return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish, report:decisionReport,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -371,9 +463,14 @@ var ON = (function(){
     el("endKind").textContent = S.mode === "daily" ? "TONIGHT'S NIGHT · " + ON.today() : "A FREE NIGHT";
     el("endGrade").textContent = gr.g; el("endLine").textContent = gr.line;
     el("endTally").textContent = "Finished with $" + S.cash + " (started with $20) · Biggest single score: $" + S.best +
-      " · Cards survived: " + S.idx + "/10" + (S.flags.debt ? " · Sable was paid her $20" : "") +
+      " · Cards survived: " + S.idx + "/10" + (S.flags.debt ? " · Sable was paid her $26" : "") +
       ". Your run: " + S.log.join(" → ");
     el("shareMsg").textContent = "";
+    var rp = ON.report();
+    el("endReport").innerHTML = "Decision score: <b>" + rp.score + "% · " + rp.title + "</b><br>" +
+      "Luck: " + (rp.luck > 2 ? "+$" + rp.luck + ", the dice were kind" : rp.luck < -2 ? "-$" + Math.abs(rp.luck) + ", the dice were cruel" : "even, the dice minded their business") + "<br><br>" +
+      rp.rows.map(function(r){ return (r.wasBest ? "✓ " : "✗ ") + "<b>" + r.title + "</b>: you chose \"" + r.chose + "\"" +
+        (r.wasBest ? " (the best play)" : " · best was \"" + r.best + "\""); }).join("<br>");
     show("endScreen");
   }
   el("nextBtn").onclick = function(){ if (ON.state().over) endNight(); else deal(); };
@@ -383,8 +480,9 @@ var ON = (function(){
   el("homeBtn").onclick = function(){ renderRec(); show("homeScreen"); };
   el("shareBtn").onclick = function(){
     var S = ON.state(); var r = ON.rec();
+    var rp2 = ON.report();
     var txt = "🌙 ONE NIGHT · " + (S.mode === "daily" ? "Tonight's night" : "A free night") + ": I ended " + r.lastGrade +
-      " with $" + S.cash + " (started with $20). Biggest score $" + S.best + ". Play your night: https://dogparkgames.github.io/one-night/";
+      " with $" + S.cash + " (started with $20). Biggest score $" + S.best + ". Decisions: " + rp2.score + "% (" + rp2.title + "). Play your night: https://dogparkgames.github.io/one-night/";
     function done(){ el("shareMsg").textContent = "Night Card copied. Paste it anywhere."; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
     else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); done(); }
