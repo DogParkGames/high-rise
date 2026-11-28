@@ -55,7 +55,10 @@
   #hud{position:sticky; top:0; z-index:45; background:var(--bg); padding:8px 0 6px;}
   #hud .card{padding:10px 12px; margin-bottom:6px;}
   #hud .tabbar{margin:6px 0 2px;}
-  #feedCard{margin-top:8px; padding:10px 12px; font-size:14px; line-height:1.5;}
+  #feedCard{margin-top:8px; padding:10px 12px;}
+  .feedhead{font-size:12px; letter-spacing:1.5px; color:var(--dim); font-weight:700; margin-bottom:2px;}
+  .feedrow{padding:8px 0; border-top:1px solid var(--line); font-size:15px; line-height:1.45; color:var(--ink);}
+  .feedrow .ft{color:#f2c14e; font-weight:700;}
   .flash{animation:fl .5s;}
   @keyframes fl{0%{background:#33507e;}100%{background:var(--panel);}}
   a{color:var(--amber);}
@@ -1080,8 +1083,8 @@ var ON = (function(){
   function renderFeed(){
     var box = el("feedBox"); if (!box) return;
     var f = feedLoad();
-    if (!f.length){ box.innerHTML = '<span class="muted">📡 THE BLOCK, LIVE · quiet right now. Work a job and watch it land here.</span>'; return; }
-    box.innerHTML = '<span class="muted">📡 THE BLOCK, LIVE</span><br>' + f.slice(0, 6).map(function(x){ var d = new Date(x.t); return '<span class="muted">' + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + "</span> " + x.m; }).join("<br>");
+    if (!f.length){ box.innerHTML = '<div class="feedhead">📡 THE BLOCK, LIVE</div><div class="feedrow">Quiet right now. Work a job and watch it land here.</div>'; return; }
+    box.innerHTML = '<div class="feedhead">📡 THE BLOCK, LIVE</div>' + f.slice(0, 3).map(function(x){ var d = new Date(x.t); return '<div class="feedrow"><span class="ft">' + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + "</span> · " + x.m + "</div>"; }).join("");
   }
   function renderDash(){
     var box = el("dashBox"); if (!box) return;
