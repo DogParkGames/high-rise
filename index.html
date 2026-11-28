@@ -10,8 +10,8 @@
 <meta property="og:image" content="hero.jpg">
 <style>
   :root{
-    --bg:#14101d; --panel:#1e1830; --panel2:#261d3d; --ink:#f2ead8; --dim:#b7a9d6;
-    --amber:#f2c14e; --acid:#9fe870; --red:#ff6b5e; --violet:#7c5cd6; --line:#3a2d5c;
+    --bg:#16181c; --panel:#23272e; --panel2:#26314a; --ink:#e9edf3; --dim:#9aa5b1;
+    --amber:#d7dee8; --acid:#8fb8d8; --red:#e0655a; --violet:#2456a0; --line:#3c4656;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
   html,body{background:var(--bg); color:var(--ink); font-family:Georgia,'Times New Roman',serif;}
@@ -27,23 +27,23 @@
   button:disabled{opacity:.38; cursor:not-allowed;}
   button .sub{display:block; font-size:13px; color:var(--dim); margin-top:3px;}
   .bigbtn{background:var(--violet); border-color:var(--violet); color:#fff; text-align:center; font-size:19px; margin:6px 0;}
-  .goldbtn{background:var(--amber); border-color:var(--amber); color:#241a02; text-align:center; font-size:19px; margin:6px 0;}
+  .goldbtn{background:#2456a0; border-color:#2f6bc0; color:#eef3fa; text-align:center; font-size:19px; margin:6px 0;}
   .stats{position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 8px; border-bottom:1px solid var(--line);}
   .stats .row{display:flex; justify-content:space-between; font-size:19px;}
   .stats .row b{color:var(--amber);}
-  .heatbar{height:8px; background:#2c2147; border-radius:4px; margin-top:7px; overflow:hidden;}
+  .heatbar{height:8px; background:#2b3038; border-radius:4px; margin-top:7px; overflow:hidden;}
   .heatfill{height:100%; background:linear-gradient(90deg,var(--amber),var(--red)); width:10%; transition:width .4s;}
   .cardimg{width:100%; border-radius:10px; display:block; margin-bottom:12px;}
   .ctitle{font-size:26px; margin-bottom:6px;}
   .ctext{color:var(--ink); line-height:1.45; margin-bottom:14px;}
-  .result{background:#171126; border:1px dashed var(--violet); border-radius:10px; padding:12px; line-height:1.45; margin:12px 0; display:none;}
+  .result{background:#141c2c; border:1px dashed #2f6bc0; border-radius:10px; padding:12px; line-height:1.45; margin:12px 0; display:none;}
   .grade{font-size:52px; text-align:center; letter-spacing:3px; color:var(--amber); margin:8px 0;}
   .stamp{border:3px solid var(--amber); border-radius:10px; padding:14px; text-align:center; transform:rotate(-2deg); margin:14px 0;}
   .muted{color:var(--dim); font-size:14px; line-height:1.5;}
   .center{text-align:center;}
   .hidden{display:none;}
   .flash{animation:fl .5s;}
-  @keyframes fl{0%{background:#3d2c6e;}100%{background:var(--panel);}}
+  @keyframes fl{0%{background:#33507e;}100%{background:var(--panel);}}
   a{color:var(--amber);}
 </style>
 </head>
@@ -90,7 +90,7 @@
     instead of $20 and 5. <a href="https://one-night-block.blogspot.com/" target="_blank">Read this week's story</a>.</p>
     <p class="muted" id="wordStatus" style="margin-top:8px;"></p>
     <input id="wordInput" type="text" placeholder="Enter the word" autocomplete="off"
-      style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:8px;">
+      style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">
     <button class="bigbtn" id="wordBtn">REDEEM THE WORD</button>
   </div>
   <div class="card" id="memberCard">
@@ -173,7 +173,7 @@ var ON = (function(){
       choices:[
         { t:"Work her window", s:"+$30 · heat -4 · honest money", d:{c:30,h:-4}, note:"Apron on, head down. Rosa pays cash and the Block sees you working, not dealing." },
         { t:"Work her crowd instead", s:"+$45 · stash -3 · heat +10", req:{stash:3}, d:{c:45,s:-3,h:10}, flag:"rosaStiff", note:"Her whole line buys. Rosa sees it. Rosa says nothing. That is worse." },
-        { t:"Slip Rosa a bag for her regulars", s:"stash -1 · heat -8 · she remembers kindness", req:{stash:1}, d:{s:-1,h:-8}, flag:"rosaFriend", note:"One bag, gifted where it counts. Rosa's memory is a savings account." } ] },
+        { t:"Slip Rosa a bag for her regulars", s:"stash -1 · heat -8 · she remembers kindness", req:{stash:1}, d:{s:-1,h:-8}, flag:"rosaFriend", next:"rosa-dinner", note:"One bag, gifted where it counts. Rosa's memory is a savings account." } ] },
     { id:"lou-coin", img:"eff-spark.jpg", title:"Old Lou's Coin",
       text:"Old Lou has been on this corner longer than the corner. He holds up a coin. \"Ten dollars. Double or nothing. One flip.\"",
       choices:[
@@ -231,7 +231,7 @@ var ON = (function(){
       choices:[
         { t:"Match his price, sell 3", s:"+$27 · stash -3 · heat +4", req:{stash:3}, d:{c:27,s:-3,h:4}, note:"Thinner money, but the corner remembers whose it is." },
         { t:"Move corners, sell 1 quiet", s:"+$12 · stash -1 · heat -8", req:{stash:1}, d:{c:12,s:-1,h:-8}, note:"New shadows, cooler air. One sale, no audience." },
-        { t:"Team up, split the block", s:"+$18 · stash -2 · heat -4 · his runners boost your next sale", req:{stash:2}, d:{c:18,s:-2,h:-4}, flag:"partner", note:"Two corners, one block, no war. His runners talk you up all night: your next sale pays $6 more." } ] },
+        { t:"Team up, split the block", s:"+$18 · stash -2 · heat -4 · his runners boost your next sale", req:{stash:2}, d:{c:18,s:-2,h:-4}, flag:"partner", next:"rival-crew", note:"Two corners, one block, no war. His runners talk you up all night: your next sale pays $6 more." } ] },
     { id:"dropped-pouch", img:"ing-ghostroot.jpg", title:"A Dropped Pouch",
       text:"Under the bench, half in a puddle: a pouch with three bags in it. Somebody's whole night, dropped. Nobody saw it fall. Nobody but you.",
       choices:[
@@ -255,8 +255,57 @@ var ON = (function(){
       choices:[
         { t:"Sell him 5 bags", s:"+$100 · stash -5 · heat +16", req:{stash:5}, d:{c:100,s:-5,h:16}, note:"A hundred dollars changes hands like a secret. The night will remember this, and so will the Wardens." },
         { t:"Too hot. Pass.", s:"heat -4 · the story gets away", d:{h:-4}, note:"He shrugs and becomes a rumor. You keep your freedom and your poverty." },
-        { t:"Sell him 3, keep a reserve", s:"+$60 · stash -3 · heat +9", req:{stash:3}, d:{c:60,s:-3,h:9}, note:"Three bags at whale price and a reserve still in hand for the walk home. Greed, rationed." } ] }
+        { t:"Sell him 3, keep a reserve", s:"+$60 · stash -3 · heat +9", req:{stash:3}, d:{c:60,s:-3,h:9}, note:"Three bags at whale price and a reserve still in hand for the walk home. Greed, rationed." } ] },
+    { id:"the-fence", img:"ing-ironbark.jpg", title:"The Fence", when:function(st){ return st.stash >= 3; },
+      text:"He buys anything, asks nothing, and pays in bills so clean they squeak. Half the Block's lost property has passed through his hands.",
+      choices:[
+        { t:"Sell 3 through the fence", s:"+$48 · stash -3 · heat +4", req:{stash:3}, d:{c:48,s:-3,h:4}, note:"Clean bills, dirty goods, no names. The fence forgets your face professionally." },
+        { t:"Ask about his crates", s:"your next crate costs $40, not $75", d:{}, flag:"crateDeal", note:"He winks. Crates fall off his truck regular. Your next one from the shop costs $40. Do not ask which truck." },
+        { t:"Walk away clean", s:"heat -3", d:{h:-3}, note:"Some doors you do not open. This one had three locks and no handle." } ] },
+    { id:"sable-collector", img:"ing-voidcap.jpg", title:"Sable's Collector", when:function(st){ return !!st.flags.debt; },
+      text:"A wide man with a narrow notebook steps out of the steam. Sable sends him when the front runs long. He already knows your name.",
+      choices:[
+        { t:"Pay her the $26 now", s:"-$26 · the debt dies here", req:{cash:26}, d:{c:-26}, clear:"debt", note:"Paid in full, interest and all. The collector tips his hat and becomes weather." },
+        { t:"Run from him", s:"risk: lose him, or get cornered in front of everyone", risk:{p:0.4, good:{h:-14}, bad:{h:22},
+            gn:"You lose him in the rain-slick alleys and the night feels young again.",
+            bn:"He is faster than he looks. Half the Block watches you get cornered, and the heat pours in."} },
+        { t:"Offer him a cut of tonight", s:"heat +8 · she still collects at dawn", d:{h:8}, note:"He takes a promise instead of payment. The moment passes. Dawn does not." } ] },
+    { id:"rooftop-run", img:"eff-static.jpg", title:"The Rooftops", when:function(st){ return st.heat >= 45; },
+      text:"The street is too hot to walk. Above it, the rooftops run unbroken from Rosa's to the bridge, and nobody up there wears a uniform.",
+      choices:[
+        { t:"Run a rooftop delivery", s:"risk: $38 across the skyline, or a long fall for the bags", req:{stash:2}, risk:{p:0.3, good:{c:38,s:-2,h:-14}, bad:{s:-2,h:6},
+            gn:"Roof to roof like you were born up there. The buyer pays skyline prices and the street never sees you.",
+            bn:"A loose tile, a long second. You land in a dumpster, mostly. The bags do not survive the landing."} },
+        { t:"Hide in the water tower", s:"heat -24 · the night moves on without you", d:{h:-24}, note:"An hour of dripping dark and cooling blood. The Block forgets your shape for a while." } ] },
+    { id:"the-informant", img:"eff-spark.jpg", title:"The Informant",
+      text:"He sells what he hears and hears everything. Tonight he is buying, selling, and watching you decide which side of the counter you are on.",
+      choices:[
+        { t:"Buy tonight's patrol map", s:"-$15 · Warden gambles run safer", req:{cash:15}, d:{c:-15}, flag:"map", note:"Every patrol route, timed to the minute. The Wardens are a schedule now, not a surprise." },
+        { t:"Sell him a rumor", s:"+$12 · heat +6 · rumors travel", d:{c:12,h:6}, note:"He pays for a story about a corner that is not yours. It will grow legs by morning." },
+        { t:"Trade rumor for rumor", s:"heat -6 · sharp: your next risk turns lucky", d:{h:-6}, flag:"sharp", note:"You give him fog and he gives you the shape of the night. Your next gamble will land on its feet." } ] },
+    { id:"church-steps", img:"eff-calm.jpg", title:"The Church Steps",
+      text:"The old church keeps its steps lit all night for whoever needs them. Half the Block has sat here. Tonight the collection plate is out for the pantry.",
+      choices:[
+        { t:"Sit with the night crowd", s:"heat -10 · nobody bothers the steps", d:{h:-10}, note:"An hour among the quiet ones. Even the Wardens lower their eyes passing the steps." },
+        { t:"Leave a bag for the pantry", s:"stash -1 · heat -6 · luck remembers", req:{stash:1}, d:{s:-1,h:-6}, flag:"sharp", note:"The pantry feeds the Block. Somewhere, luck writes your name down in a careful hand." },
+        { t:"Lift the collection plate", s:"+$22 · heat +15 · an older kind of heat", d:{c:22,h:15}, note:"Twenty-two dollars, and a heat that feels different. Older. The Block notices everything, even this." } ] }
   ];
+  /* Queue-only cards: they arrive because of a choice, never from the deck. */
+  var EXTRA = [
+    { id:"rival-crew", img:"ing-peppercress.jpg", title:"His Crew's Party",
+      text:"Your new partner throws a rooftop party and the whole crew is buying. He introduces you like family, which on the Block is a contract.",
+      choices:[
+        { t:"Work the party", s:"+$56 · stash -4 · heat +8", req:{stash:4}, d:{c:56,s:-4,h:8}, note:"The crew buys like it is a sport. Your partner takes no cut. Family pricing." },
+        { t:"Recruit a runner of your own", s:"heat -4 · heat gains drop by 1 more all night", d:{h:-4}, flag:"crew2", note:"A kid with fast feet joins your corner. From here on, the night runs one degree cooler." },
+        { t:"Just eat and be seen", s:"heat -8 · alliances are armor", d:{h:-8}, note:"You eat, you laugh, you are photographed by memory. Nobody moves on family." } ] },
+    { id:"rosa-dinner", img:"ing-duskberry.jpg", title:"Rosa's Table",
+      text:"Rosa closes the truck early and cooks for six. You are one of the six. Nobody at this table talks business until the plates are cleared.",
+      choices:[
+        { t:"Eat, rest, be family", s:"heat -18 · a full plate and a cool night", d:{h:-18}, note:"Soup, bread, and stories older than the Block. The night outside can wait its turn." },
+        { t:"Her brother needs a driver", s:"+$40 · heat +6 · family business", d:{c:40,h:6}, flag:"roseKin", note:"One quiet drive across town. Her brother pays cash and calls you family at the door." } ] }
+  ];
+  var BY_ID = {};
+  POOL.concat(EXTRA).forEach(function(c){ BY_ID[c.id] = c; });
   var LAST = { id:"last-call", img:"hero.jpg", title:"Last Call",
     text:"The sky goes the color of old bruises. Dawn is coming and the night is done asking questions. What is left in the bag?",
     choices:[
@@ -265,15 +314,15 @@ var ON = (function(){
 
   /* Gear: slots kicks, kit, ride, crew. stats add to your build; some carry a special. */
   var GEAR = [
-    { id:"kicks1", slot:"kicks", name:"Clean Kicks", price:60, stats:{nerve:2}, blurb:"+2 NERVE. Nobody runs in dirty shoes." },
-    { id:"kicks2", slot:"kicks", name:"Ghost Runners", price:180, stats:{nerve:4}, heatCut:1, blurb:"+4 NERVE, heat gains -1 more. Silent at speed." },
-    { id:"kit1", slot:"kit", name:"Burner Phone", price:80, stats:{connect:2}, blurb:"+2 CONNECT. One call, no name." },
-    { id:"kit2", slot:"kit", name:"Sable's Ledger", price:220, stats:{connect:4}, sableOff:4, blurb:"+4 CONNECT, Sable's prices -$4 more. You know her numbers now." },
-    { id:"ride1", slot:"ride", name:"Tuned Bike", price:120, stats:{hustle:2}, blurb:"+2 HUSTLE. Every corner, faster." },
-    { id:"ride2", slot:"ride", name:"Quiet Coupe", price:300, stats:{hustle:3, nerve:2}, blurb:"+3 HUSTLE, +2 NERVE. Nobody hears you leave." },
-    { id:"crew1", slot:"crew", name:"Lookout's Whistle", price:90, stats:{}, heatCut:2, blurb:"Heat gains -2. The kid's whistle, on a chain of your own." },
-    { id:"crew2", slot:"crew", name:"Rose's Blessing Pin", price:150, stats:{connect:2, hustle:1}, blurb:"+2 CONNECT, +1 HUSTLE. Rose's people know your face." },
-    { id:"crew3", slot:"crew", name:"Corner Banner", price:260, stats:{hustle:4}, blurb:"+4 HUSTLE. Your colors over the corner. Buyers come to you." }
+    { id:"kicks1", slot:"kicks", name:"Clean Kicks", price:60, atk:0, def:6, rarity:"Uncommon", blurb:"DEF 6. Nobody runs in dirty shoes." },
+    { id:"kicks2", slot:"kicks", name:"Ghost Runners", price:180, atk:2, def:12, heatCut:1, rarity:"Epic", blurb:"ATK 2 · DEF 12, heat gains -1 more. Silent at speed." },
+    { id:"kit1", slot:"kit", name:"Burner Phone", price:80, atk:1, def:1, connect:2, rarity:"Uncommon", blurb:"ATK 1 · DEF 1 · +2 CONNECT. One call, no name." },
+    { id:"kit2", slot:"kit", name:"Sable's Ledger", price:220, atk:2, def:2, connect:4, sableOff:4, rarity:"Epic", blurb:"ATK 2 · DEF 2 · +4 CONNECT, Sable's prices -$4 more." },
+    { id:"ride1", slot:"ride", name:"Tuned Bike", price:120, atk:6, def:0, rarity:"Uncommon", blurb:"ATK 6. Every corner, faster." },
+    { id:"ride2", slot:"ride", name:"Quiet Coupe", price:300, atk:9, def:6, rarity:"Epic", blurb:"ATK 9 · DEF 6. Nobody hears you leave." },
+    { id:"crew1", slot:"crew", name:"Lookout's Whistle", price:90, atk:0, def:6, heatCut:2, rarity:"Rare", blurb:"DEF 6, heat gains -2. The kid's whistle, on a chain of your own." },
+    { id:"crew2", slot:"crew", name:"Rose's Blessing Pin", price:150, atk:3, def:3, connect:2, rarity:"Rare", blurb:"ATK 3 · DEF 3 · +2 CONNECT. Rose's people know your face." },
+    { id:"crew3", slot:"crew", name:"Corner Banner", price:260, atk:12, def:2, rarity:"Legendary", blurb:"ATK 12 · DEF 2. Your colors over the corner. Buyers come to you." }
   ];
   function gearById(id){ for (var i = 0; i < GEAR.length; i++) if (GEAR[i].id === id) return GEAR[i]; return null; }
   /* Jobs: every card is a job now. e = energy cost, xp = experience, req = the build it takes. */
@@ -284,7 +333,9 @@ var ON = (function(){
     "rainy-rush":{e:2, xp:10}, "desperate-one":{e:2, xp:11}, "roses-favor":{e:1, xp:8},
     "rival-corner":{e:2, xp:12, req:{stat:"connect", n:2}}, "dropped-pouch":{e:1, xp:5},
     "big-talker":{e:2, xp:12}, "quiet-hour":{e:1, xp:5},
-    "the-whale":{e:3, xp:20, req:{stat:"hustle", n:6}}, "last-call":{e:0, xp:0}
+    "the-whale":{e:3, xp:20, req:{stat:"hustle", n:6}}, "last-call":{e:0, xp:0},
+    "the-fence":{e:2, xp:11}, "sable-collector":{e:1, xp:7}, "rooftop-run":{e:2, xp:12, req:{stat:"nerve", n:4}},
+    "the-informant":{e:1, xp:8}, "church-steps":{e:1, xp:6}, "rival-crew":{e:2, xp:13}, "rosa-dinner":{e:1, xp:9}
   };
   var LEVELS = [0, 50, 120, 220, 350, 520, 750, 1050, 1450, 2000];
   function levelOf(xp){ var l = 1; for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i + 1; return l; }
@@ -294,17 +345,58 @@ var ON = (function(){
     c.xp = c.xp || 0; c.points = c.points || 0; c.bank = c.bank || 0;
     c.stats = c.stats || {}; c.stats.hustle = c.stats.hustle || 1; c.stats.nerve = c.stats.nerve || 1; c.stats.connect = c.stats.connect || 1;
     c.owned = c.owned || []; c.equipped = c.equipped || {}; c.mastery = c.mastery || {};
+    c.items = c.items || []; c.nextUid = c.nextUid || 1;
+    if (c.owned.length){
+      var eqMap = {};
+      c.owned.forEach(function(id){ var g = gearById(id); if (!g) return; var inst = catalogInstance(g, c); c.items.push(inst); if (c.equipped[g.slot] === id) eqMap[g.slot] = inst.uid; });
+      c.equipped = eqMap; c.owned = [];
+      var rr = loadRec(); rr.char = c; saveRec(rr);
+    }
     return c;
+  }
+  function catalogInstance(g, c){
+    return { uid:"i" + (c.nextUid++), name:g.name, slot:g.slot, rarity:g.rarity || "Rare",
+             atk:g.atk || 0, def:g.def || 0, connect:g.connect || 0, heatCut:g.heatCut || 0, sableOff:g.sableOff || 0 };
+  }
+  function itemByUid(c, uid){ for (var i = 0; i < (c.items || []).length; i++) if (c.items[i].uid === uid) return c.items[i]; return null; }
+  function equippedItems(){ var c = loadChar(), out = []; for (var slot in c.equipped){ var it = itemByUid(c, c.equipped[slot]); if (it) out.push(it); } return out; }
+  var RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];
+  var RARCOLORS = { Common:"#c7cedb", Uncommon:"#9fd08a", Rare:"#6ea8ff", Epic:"#b18cff", Legendary:"#f2c14e" };
+  var LOOTBASE = { kicks:["Street Kicks","Corner Runners","Night Runners","Low Boots"],
+                   kit:["Burner Phone","Slim Ledger","Pocket Radio","Marked Notebook"],
+                   ride:["Tuned Bike","Quiet Coupe","Old Sedan","Borrowed Scooter"],
+                   crew:["Whistle Chain","Blessing Pin","Corner Banner","Runner's Band"] };
+  var LOOTPRE = { Common:"Worn", Uncommon:"Clean", Rare:"Polished", Epic:"Midnight", Legendary:"Legendary" };
+  function rollLoot(rand, premium){
+    var w = premium ? [25, 30, 25, 13, 7] : [50, 28, 14, 6, 2];
+    var roll = rand() * 100, ri = 4, acc = 0;
+    for (var i = 0; i < w.length; i++){ acc += w[i]; if (roll < acc){ ri = i; break; } }
+    var slots = ["kicks", "kit", "ride", "crew"];
+    var slot = slots[Math.floor(rand() * 4)];
+    var bases = LOOTBASE[slot];
+    var base = bases[Math.floor(rand() * bases.length)];
+    var ranges = [[1,3],[3,6],[6,11],[11,17],[17,26]];
+    var primary = ranges[ri][0] + Math.floor(rand() * (ranges[ri][1] - ranges[ri][0] + 1));
+    var atk = Math.floor(primary * 0.5), def = Math.floor(primary * 0.5);
+    if (slot === "ride") atk = primary; else if (slot === "kicks") def = primary; else if (slot === "kit"){ atk = primary; def = Math.floor(primary * 0.4); }
+    var it = { uid:"", name: LOOTPRE[RARITIES[ri]] + " " + base + (ri === 4 ? " of the First Corner" : ""),
+               slot:slot, rarity:RARITIES[ri], atk:atk, def:def, connect:0, heatCut:0, sableOff:0 };
+    if ((slot === "kit" || slot === "crew") && ri >= 2) it.connect = ri - 1;
+    if (slot === "kicks" && ri >= 3) it.heatCut = 1;
+    return it;
   }
   function saveChar(c){ var r = loadRec(); r.char = c; saveRec(r); }
   function effStats(){
     var c = loadChar(), st = { hustle:c.stats.hustle, nerve:c.stats.nerve, connect:c.stats.connect };
-    for (var slot in c.equipped){ var g = gearById(c.equipped[slot]); if (g && g.stats) for (var k in g.stats) st[k] += g.stats[k]; }
+    var atk = 0, def = 0;
+    equippedItems().forEach(function(it){ atk += it.atk || 0; def += it.def || 0; st.connect += it.connect || 0; });
+    st.hustle += Math.floor(atk / 3); st.nerve += Math.floor(def / 3);
+    st.atk = atk; st.def = def;
     return st;
   }
   function effMods(){
-    var c = loadChar(), m = { heatCut:0, sableOff:0 };
-    for (var slot in c.equipped){ var g = gearById(c.equipped[slot]); if (!g) continue; if (g.heatCut) m.heatCut += g.heatCut; if (g.sableOff) m.sableOff += g.sableOff; }
+    var m = { heatCut:0, sableOff:0 };
+    equippedItems().forEach(function(it){ if (it.heatCut) m.heatCut += it.heatCut; if (it.sableOff) m.sableOff += it.sableOff; });
     return m;
   }
   function starsOf(c, jobId){ return Math.min(3, Math.floor(((c.mastery || {})[jobId] || 0) / 3)); }
@@ -334,15 +426,17 @@ var ON = (function(){
     var rand = rng || mulberry(seed);
     var deck = POOL.slice();
     for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    deck = deck.slice(0, 13);
     var ch0 = loadChar();
     S = { mode:mode, rng:rand, cash:(blessed ? 35 : 20), stash:(blessed ? 6 : 5), heat:10, idx:0, deck:deck, used:{},
           flags:{}, busted:false, over:false, best:0, log:[], report:[], luck:0,
-          energy: 9 + levelOf(ch0.xp), xpGain:0, loot:[], eff: effStats(), mods: effMods(), stars:{} };
+          energy: 9 + levelOf(ch0.xp), xpGain:0, loot:[], queue:[], eff: effStats(), mods: effMods(), stars:{} };
     for (var jid in ch0.mastery) S.stars[jid] = starsOf(ch0, jid);
     return S;
   }
   function drawNext(){
     if (S.energy <= 0 || S.idx >= 12) return LAST;
+    while (S.queue.length){ var qc = BY_ID[S.queue.shift()]; if (qc && !S.used[qc.id]){ S.used[qc.id] = 1; return qc; } }
     for (var i = 0; i < S.deck.length; i++){
       var c = S.deck[i];
       if (S.used[c.id]) continue;
@@ -356,7 +450,7 @@ var ON = (function(){
     if (d.c) st.cash += d.c;
     if (d.s) st.stash = Math.max(0, st.stash + d.s);
     if (d.h) { var dh = d.h;
-      if (dh > 0){ var cut = (st.flags.lookout ? 3 : 0) + ((st.mods && st.mods.heatCut) || 0) + Math.floor(((st.eff && st.eff.nerve) || 1) / 4);
+      if (dh > 0){ var cut = (st.flags.lookout ? 3 : 0) + (st.flags.crew2 ? 1 : 0) + ((st.mods && st.mods.heatCut) || 0) + Math.floor(((st.eff && st.eff.nerve) || 1) / 4);
         dh = Math.max(0, dh - cut); }
       st.heat = clamp(st.heat + dh, 0, 100); }
   }
@@ -394,6 +488,7 @@ var ON = (function(){
     } else if (ch.risk){
       var p = ch.risk.p;
       if (card.id === "warden-patrol" && st.flags.lookout) p = Math.max(0.05, p - 0.15);
+      if (card.id === "warden-patrol" && st.flags.map) p -= 0.10;
       p = Math.max(0.03, p - Math.min(0.10, ((st.eff && st.eff.nerve) || 1) * 0.005));
       var rGood = ch.risk.good, rBad = ch.risk.bad;
       if (disc){ if (rGood && rGood.c < 0){ rGood = Object.assign({}, rGood); rGood.c = Math.min(-1, rGood.c + disc); }
@@ -422,6 +517,7 @@ var ON = (function(){
       }
       note = saleBonuses(card, st, earned, note);
     }
+    if (ch.clear) delete st.flags[ch.clear];
     if (ch.flag && !stiffed) st.flags[ch.flag] = true;
     if (ch.flag2 && !stiffed) st.flags[ch.flag2] = true;
     if (st.heat >= 100 && !st.busted){ st.busted = true; st.stash = 0; st.cash = Math.max(0, st.cash - 30); }
@@ -469,11 +565,11 @@ var ON = (function(){
     S.energy -= job.e; S.xpGain += job.xp;
     var note = res.note;
     if (card.id !== "last-call" && S.rng() < 0.15){
-      var cNow = loadChar();
-      var pool = GEAR.filter(function(g){ return cNow.owned.indexOf(g.id) < 0 && S.loot.indexOf(g.id) < 0; });
-      if (pool.length){ var drop = pool[Math.floor(S.rng() * pool.length)]; S.loot.push(drop.id);
-        note += " LOOT DROP: a " + drop.name + " is yours. Check your gear on the home screen."; }
+      var drop = rollLoot(S.rng, false); S.loot.push(drop);
+      note += " LOOT DROP: " + drop.rarity + " " + drop.name + " (ATK " + drop.atk + " · DEF " + drop.def + "). It lands in your bag tonight.";
     }
+    if (ch.next) S.queue.push(ch.next);
+    if (ch.flag === "crateDeal"){ var cc = loadChar(); cc.crateDeal = true; saveChar(cc); }
     if (S.busted || card.id === "last-call" || S.idx >= 13) S.over = true;
     return note;
   }
@@ -514,7 +610,7 @@ var ON = (function(){
     if (lvlAfter > lvlBefore) c.points += 2 * (lvlAfter - lvlBefore);
     S.report.forEach(function(r){ if (r.id && r.id !== "last-call") c.mastery[r.id] = (c.mastery[r.id] || 0) + 1; });
     var lootNames = [];
-    S.loot.forEach(function(id){ if (c.owned.indexOf(id) < 0){ c.owned.push(id); lootNames.push(gearById(id).name); } });
+    S.loot.forEach(function(it){ it.uid = "i" + (c.nextUid++); c.items.push(it); lootNames.push(it.rarity + " " + it.name); });
     rec.char = c;
     saveRec(rec);
     gr.xpGain = S.xpGain; gr.levelUps = lvlAfter - lvlBefore; gr.level = lvlAfter; gr.rank = rankOf(lvlAfter);
@@ -528,19 +624,29 @@ var ON = (function(){
   }
   function buy(id){
     var g = gearById(id), c = loadChar(); if (!g) return "No such gear.";
-    if (c.owned.indexOf(id) >= 0) return "Already yours.";
+    if (c.items.some(function(it){ return it.name === g.name; })) return "Already yours.";
     if (c.bank < g.price) return "Bank is short: you have $" + c.bank + " of $" + g.price + ". Run more nights.";
-    c.bank -= g.price; c.owned.push(id);
-    if (!c.equipped[g.slot]) c.equipped[g.slot] = id;
-    saveChar(c); return "Bought: " + g.name + (c.equipped[g.slot] === id ? ", and it is on you now." : ".");
+    c.bank -= g.price; var inst = catalogInstance(g, c); c.items.push(inst);
+    if (!c.equipped[g.slot]) c.equipped[g.slot] = inst.uid;
+    saveChar(c); return "Bought: " + g.name + (c.equipped[g.slot] === inst.uid ? ", and it is on you now." : ".");
   }
-  function equip(id){
-    var g = gearById(id), c = loadChar(); if (!g || c.owned.indexOf(id) < 0) return false;
-    c.equipped[g.slot] = id; saveChar(c); return true;
+  function equip(uid){
+    var c = loadChar(), it = itemByUid(c, uid); if (!it) return false;
+    c.equipped[it.slot] = uid; saveChar(c); return true;
+  }
+  function buyCrate(){
+    var c = loadChar();
+    var price = c.crateDeal ? 40 : 75;
+    if (c.bank < price) return "Bank is short: a crate is $" + price + " and you have $" + c.bank + ".";
+    c.bank -= price; delete c.crateDeal;
+    var it = rollLoot(Math.random, false); it.uid = "i" + (c.nextUid++); c.items.push(it);
+    saveChar(c);
+    return "CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). It is in your bag.";
   }
   return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish, report:decisionReport, skip:skip,
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
+           buyCrate:buyCrate, rollLoot:rollLoot, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -638,13 +744,18 @@ var ON = (function(){
   renderRec();
 
   var gearMsg = "";
+  function itemLine(it){
+    return '<span style="color:' + ON.RARCOLORS[it.rarity] + '"><b>' + it.rarity + " " + it.name + "</b></span> · ATK " + (it.atk || 0) + " · DEF " + (it.def || 0) +
+      (it.connect ? " · +CONNECT " + it.connect : "") + (it.heatCut ? " · heat gains -" + it.heatCut : "") + (it.sableOff ? " · Sable -$" + it.sableOff : "");
+  }
   function renderChar(){
     if (!el("charBox").querySelectorAll) return;
     var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
     var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
     var h = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + c.xp + " XP" +
       (next ? " · next level at " + next + " XP" : " · max level") + "<br>" +
-      "BANK: <b>$" + c.bank + "</b> · Stat points to spend: <b>" + c.points + "</b><br><br>";
+      "BANK: <b>$" + c.bank + "</b> · Stat points to spend: <b>" + c.points + "</b><br>" +
+      "LOADOUT POWER: <b>ATK " + (eff.atk || 0) + " · DEF " + (eff.def || 0) + "</b> <span class=\"muted\">(every 3 ATK feeds HUSTLE, every 3 DEF feeds NERVE)</span><br><br>";
     [["hustle","HUSTLE","every sale pays +$1 per 2"],["nerve","NERVE","heat gains shrink, risks run steadier"],["connect","CONNECT","Sable charges you less"]].forEach(function(row){
       var base = c.stats[row[0]], bonus = eff[row[0]] - base;
       h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
@@ -653,21 +764,24 @@ var ON = (function(){
     el("charBox").innerHTML = h;
     var g = "";
     [["kicks","KICKS"],["kit","KIT"],["ride","RIDE"],["crew","CREW"]].forEach(function(sl){
-      var item = c.equipped[sl[0]] ? ON.gearById(c.equipped[sl[0]]) : null;
-      g += sl[1] + ": <b>" + (item ? item.name : "nothing") + "</b>" + (item ? " · " + item.blurb : "") + "<br>";
+      var it = c.equipped[sl[0]] ? ON.itemByUid(c, c.equipped[sl[0]]) : null;
+      g += sl[1] + ": " + (it ? itemLine(it) : "<b>nothing</b>") + "<br>";
     });
-    var spare = c.owned.filter(function(id){ return c.equipped[ON.gearById(id).slot] !== id; });
-    if (spare.length) g += "<br>IN YOUR BAG:<br>" + spare.map(function(id){ var it = ON.gearById(id); return it.name + ' <button data-equip="' + id + '">EQUIP</button>'; }).join("<br>") + "<br>";
-    g += "<br>THE SHOP (paid from your Bank):<br>";
+    var spare = (c.items || []).filter(function(it){ return c.equipped[it.slot] !== it.uid; });
+    if (spare.length) g += "<br>IN YOUR BAG:<br>" + spare.map(function(it){ return itemLine(it) + ' <button data-equip="' + it.uid + '">EQUIP</button>'; }).join("<br>") + "<br>";
+    g += "<br>SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
+      ' <button data-crate="1">OPEN A CRATE</button><br>';
+    g += "<br>THE SHOP (fixed gear, paid from your Bank):<br>";
     ON.GEAR.forEach(function(it){
-      if (c.owned.indexOf(it.id) >= 0) return;
-      g += it.name + " · $" + it.price + " · " + it.blurb + ' <button data-buy="' + it.id + '">BUY</button><br>';
+      if ((c.items || []).some(function(x){ return x.name === it.name; })) return;
+      g += '<span style="color:' + ON.RARCOLORS[it.rarity] + '"><b>' + it.rarity + " " + it.name + "</b></span> · $" + it.price + " · " + it.blurb + ' <button data-buy="' + it.id + '">BUY</button><br>';
     });
     if (gearMsg) g += "<br><b>" + gearMsg + "</b>";
     el("gearBox").innerHTML = g;
     el("charBox").querySelectorAll("[data-plus]").forEach(function(b){ b.onclick = function(){ ON.allocate(b.getAttribute("data-plus")); renderChar(); }; });
     el("gearBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
     el("gearBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
+    el("gearBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
   }
   renderChar();
 
@@ -696,10 +810,10 @@ var ON = (function(){
     box.innerHTML =
       '<p class="muted">Claim your @name once and your nights post to the Board under it. ' +
       'One stamp for the Board and every night after. We email you a code; no password, ever.</p>' +
-      '<input id="mName" type="text" placeholder="Your @name (3 to 16 letters, numbers, _)" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:10px;">' +
-      '<input id="mEmail" type="email" placeholder="Your email (for the code)" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:8px;">' +
+      '<input id="mName" type="text" placeholder="Your @name (3 to 16 letters, numbers, _)" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:10px;">' +
+      '<input id="mEmail" type="email" placeholder="Your email (for the code)" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
       '<button class="bigbtn" id="mSend">EMAIL ME THE CODE</button>' +
-      '<input id="mCode" type="text" placeholder="The 6 digit code from the email" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:8px;">' +
+      '<input id="mCode" type="text" placeholder="The 6 digit code from the email" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
       '<button class="bigbtn" id="mVerify">VERIFY AND CLAIM MY NAME</button>' +
       '<p class="muted" id="mMsg" style="margin-top:8px;"></p>';
     el("mSend").onclick = function(){
