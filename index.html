@@ -74,6 +74,7 @@
   <div id="tabJobs" class="tabpanel">
   <div class="card">
     <h2>💼 THE JOB BOARD</h2>
+    <img class="cardimg" src="jobs.jpg" alt="The corner at night, everyone working">
     <div id="jobsBox"></div>
   </div>
   <div class="card">
@@ -115,16 +116,20 @@
   </div>
   <div class="card">
     <h2>🏠 YOUR PROPERTIES</h2>
+    <img class="cardimg" src="empire.jpg" alt="Your businesses on the Block">
     <div id="propsBox"></div>
   </div>
   <div class="card" id="recordsCard">
     <h2>YOUR TOTALS</h2>
     <p class="muted" id="recordsText">No work yet. The job board is waiting.</p>
+    <button id="resetBtn" style="margin-top:10px;">🔄 START FRESH (RESET MY CHARACTER)</button>
+    <p class="muted" style="margin-top:6px;">Wipes your level, XP, Bank, gear, properties and totals on this device and starts you at level 1 under the bridge. Your @name stays yours.</p>
   </div>
   </div>
   <div id="tabFight" class="tabpanel hidden">
   <div class="card">
     <h2>🥊 TODAY'S RIVALS</h2>
+    <img class="cardimg" src="fight.jpg" alt="A standoff under the streetlight">
     <div id="fightBox"></div>
   </div>
   <div class="card" id="boardCard">
@@ -887,6 +892,12 @@ var ON = (function(){
     c.xp += 3; rec.char = c; saveRec(rec);
     return { ok:true, win:false, msg:r.name + " got the better of it this time. +3 XP for the lesson. Gear up in the BAG and come back." };
   }
+  function resetAll(){
+    var old = loadRec(), keep = {};
+    if (old.member) keep.member = old.member;
+    saveRec(keep);
+    return true;
+  }
   function buySupply(kind){
     var c = loadChar();
     if (kind === "coffee"){
@@ -907,7 +918,7 @@ var ON = (function(){
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            buyCrate:buyCrate, rollLoot:rollLoot, sell:sell, unequip:unequip, worthOf:worthOf, sellPrice:sellPrice, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
-           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP, TIERS:TIERS, PROPS:PROPS, doJob:doJob, buyProp:buyProp, collectProps:collectProps, propRate:propRate, rivals:rivals, fight:fight, fightOdds:fightOdds, buySupply:buySupply, masteryLvl:masteryLvl, tierOpen:tierOpen, maxEnergy:maxEnergy, jobById:jobById, settle:settle,
+           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP, TIERS:TIERS, PROPS:PROPS, doJob:doJob, buyProp:buyProp, collectProps:collectProps, propRate:propRate, rivals:rivals, fight:fight, fightOdds:fightOdds, buySupply:buySupply, resetAll:resetAll, masteryLvl:masteryLvl, tierOpen:tierOpen, maxEnergy:maxEnergy, jobById:jobById, settle:settle,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -1177,6 +1188,20 @@ var ON = (function(){
       el("postMsg").textContent = res.ok ? "Posted. The Board has your day, @" + m.username + ": $" + earned + " earned today." : ("Hmm: " + (res.why || "could not post"));
       if (res.ok) renderBoard();
     }).catch(function(){ el("postMsg").textContent = "The Brain did not answer. Your day is still saved on this device."; });
+  };
+  var resetArmed = false;
+  el("resetBtn").onclick = function(){
+    if (!resetArmed){
+      resetArmed = true;
+      el("resetBtn").textContent = "⚠️ ARE YOU SURE? TAP AGAIN TO WIPE IT ALL";
+      setTimeout(function(){ resetArmed = false; el("resetBtn").textContent = "🔄 START FRESH (RESET MY CHARACTER)"; }, 4000);
+      return;
+    }
+    ON.resetAll(); resetArmed = false;
+    el("resetBtn").textContent = "🔄 START FRESH (RESET MY CHARACTER)";
+    bannerMsg = "Fresh start. Level 1, empty bag, clean Bank. The Block is yours to take again.";
+    fightMsg = ""; propMsg = ""; gearMsg = ""; storeMsg = "";
+    ON.bless(false); renderChar(); renderWord(); renderMember(); renderBoard();
   };
   ON.bless(uiRec().wordWeek === ON.weekStamp());
   renderMember(); renderBoard(); renderWord();
