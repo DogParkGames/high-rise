@@ -62,7 +62,7 @@
     goes into your <b>Bank</b>. XP builds your character: level up, raise your HUSTLE, NERVE
     and CONNECT, buy gear, and the big jobs unlock: the Bulk Buyer takes HUSTLE 4, the Whale
     takes HUSTLE 6. Do a job three times and you start mastering it, and mastery pays.
-    And it is a story: you start a bum under the Toll bridge, and every choice either builds with people or builds over them. The Block remembers which. A night takes about two minutes. Your character, and your path, are forever.</p>
+    And it is a story: you start a bum under the Toll bridge, and every choice either builds with people or builds over them. The Block remembers which. Where things are: gear and crates at Sable's, supplies for tonight at the Corner Store, and every shop is paid from the Bank. A night takes about two minutes. Your character, and your path, are forever.</p>
   </div>
   <button class="goldbtn" id="dailyBtn">🌙 PLAY TONIGHT'S NIGHT</button>
   <button class="bigbtn" id="freeBtn">🎲 PLAY A FREE NIGHT</button>
@@ -71,12 +71,20 @@
     <p class="muted" id="recordsText">No nights yet. Your first one is waiting.</p>
   </div>
   <div class="card" id="charCard">
-    <h2>🎭 YOUR CHARACTER</h2>
+    <h2>👑 YOUR EMPIRE</h2>
     <div id="charBox"></div>
   </div>
   <div class="card" id="gearCard">
-    <h2>🎒 GEAR AND THE SHOP</h2>
-    <div id="gearBox"></div>
+    <h2>🛒 SABLE'S · GEAR AND CRATES</h2>
+    <div id="sableBox"></div>
+  </div>
+  <div class="card">
+    <h2>🎒 THE CORNER STORE · SUPPLIES</h2>
+    <div id="storeBox"></div>
+  </div>
+  <div class="card">
+    <h2>🏦 THE BANK</h2>
+    <div id="bankBox"></div>
   </div>
   <div class="card" id="boardCard">
     <h2>🏆 THE BOARD: TONIGHT'S NIGHTS</h2>
@@ -360,7 +368,7 @@ var ON = (function(){
     c.xp = c.xp || 0; c.points = c.points || 0; c.bank = c.bank || 0;
     c.stats = c.stats || {}; c.stats.hustle = c.stats.hustle || 1; c.stats.nerve = c.stats.nerve || 1; c.stats.connect = c.stats.connect || 1;
     c.owned = c.owned || []; c.equipped = c.equipped || {}; c.mastery = c.mastery || {};
-    c.items = c.items || []; c.nextUid = c.nextUid || 1; c.arc = c.arc || { ally:0, ruthless:0 };
+    c.items = c.items || []; c.nextUid = c.nextUid || 1; c.arc = c.arc || { ally:0, ruthless:0 }; c.prep = c.prep || {};
     if (c.owned.length){
       var eqMap = {};
       c.owned.forEach(function(id){ var g = gearById(id); if (!g) return; var inst = catalogInstance(g, c); c.items.push(inst); if (c.equipped[g.slot] === id) eqMap[g.slot] = inst.uid; });
@@ -446,6 +454,11 @@ var ON = (function(){
     S = { mode:mode, rng:rand, cash:(blessed ? 35 : 20), stash:(blessed ? 6 : 5), heat:10, idx:0, deck:deck, used:{},
           flags:{}, busted:false, over:false, best:0, log:[], report:[], luck:0,
           energy: 9 + levelOf(ch0.xp), xpGain:0, loot:[], queue:[], eff: effStats(), mods: effMods(), stars:{} };
+    if (ch0.prep && (ch0.prep.bags || ch0.prep.lookout)){
+      if (ch0.prep.bags) S.stash += 3;
+      if (ch0.prep.lookout) S.flags.lookout = true;
+      ch0.prep = {}; saveChar(ch0);
+    }
     for (var jid in ch0.mastery) S.stars[jid] = starsOf(ch0, jid);
     return S;
   }
@@ -673,6 +686,15 @@ var ON = (function(){
     saveChar(c);
     return "PREMIUM CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). It is in your bag.";
   }
+  var PREP = { bags:{ price:20, label:"Supply bags" }, lookout:{ price:15, label:"A lookout's number" } };
+  function buyPrep(kind){
+    var p = PREP[kind]; if (!p) return "The Corner Store does not stock that.";
+    var c = loadChar();
+    if (c.prep[kind]) return p.label + " are already stocked for tonight.";
+    if (c.bank < p.price) return "Not enough in the Bank. " + p.label + " cost $" + p.price + " and the Bank holds $" + c.bank + ". Finish a night to bank cash.";
+    c.bank -= p.price; c.prep[kind] = true; saveChar(c);
+    return kind === "bags" ? "Supply bags ready: your next night starts with +3 bags." : "The lookout is booked: your next night starts with a lookout on the corner.";
+  }
   function buyCrate(){
     var c = loadChar();
     var price = c.crateDeal ? 40 : 75;
@@ -686,7 +708,7 @@ var ON = (function(){
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            buyCrate:buyCrate, rollLoot:rollLoot, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
-           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf,
+           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, buyPrep:buyPrep, PREP:PREP,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -784,7 +806,7 @@ var ON = (function(){
   };
   renderRec();
 
-  var gearMsg = "";
+  var gearMsg = ""; var storeMsg = "";
   function itemLine(it){
     return '<span style="color:' + ON.RARCOLORS[it.rarity] + '"><b>' + it.rarity + " " + it.name + "</b></span> · ATK " + (it.atk || 0) + " · DEF " + (it.def || 0) +
       (it.connect ? " · +CONNECT " + it.connect : "") + (it.heatCut ? " · heat gains -" + it.heatCut : "") + (it.sableOff ? " · Sable -$" + it.sableOff : "");
@@ -795,7 +817,7 @@ var ON = (function(){
     var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
     var h = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + c.xp + " XP" +
       (next ? " · next level at " + next + " XP" : " · max level") + "<br>" +
-      "BANK: <b>$" + c.bank + "</b> · Stat points to spend: <b>" + c.points + "</b><br>" +
+      "Stat points to spend: <b>" + c.points + "</b><br>" +
       "LOADOUT POWER: <b>ATK " + (eff.atk || 0) + " · DEF " + (eff.def || 0) + "</b> <span class=\"muted\">(every 3 ATK feeds HUSTLE, every 3 DEF feeds NERVE)</span><br><br>";
     var chap = ON.chapterOf(lvl);
     h += "YOUR STORY · Chapter: <b>" + chap.title + "</b><br><span class=\"muted\">" + chap.text + "</span><br>" +
@@ -805,15 +827,16 @@ var ON = (function(){
       h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
         (c.points > 0 ? ' <button data-plus="' + row[0] + '">+ ADD A POINT</button>' : "") + '<br><span class="muted">' + row[2] + "</span><br>";
     });
-    el("charBox").innerHTML = h;
-    var g = "";
+    h += "YOUR LOADOUT:<br>";
     [["kicks","KICKS"],["kit","KIT"],["ride","RIDE"],["crew","CREW"]].forEach(function(sl){
       var it = c.equipped[sl[0]] ? ON.itemByUid(c, c.equipped[sl[0]]) : null;
-      g += sl[1] + ": " + (it ? itemLine(it) : "<b>nothing</b>") + "<br>";
+      h += sl[1] + ": " + (it ? itemLine(it) : "<b>nothing</b>") + "<br>";
     });
     var spare = (c.items || []).filter(function(it){ return c.equipped[it.slot] !== it.uid; });
-    if (spare.length) g += "<br>IN YOUR BAG:<br>" + spare.map(function(it){ return itemLine(it) + ' <button data-equip="' + it.uid + '">EQUIP</button>'; }).join("<br>") + "<br>";
-    g += "<br>SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
+    if (spare.length) h += "<br>IN YOUR BAG:<br>" + spare.map(function(it){ return itemLine(it) + ' <button data-equip="' + it.uid + '">EQUIP</button>'; }).join("<br>") + "<br>";
+    el("charBox").innerHTML = h;
+    var g = '<span class="muted">Weapons, wheels and crates. ATK and DEF live here, and everything is paid from the Bank.</span><br><br>';
+    g += "SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
       ' <button data-crate="1">OPEN A CRATE</button><br>' +
       '<span class="muted">Bank crate odds: Common 50% · Uncommon 28% · Rare 14% · Epic 6% · Legendary 2%.</span><br>' +
       "<br>PREMIUM CRATE: $3 buys a crate code with better odds, emailed to you. " +
@@ -821,18 +844,25 @@ var ON = (function(){
       '<span class="muted">Premium odds: Common 25% · Uncommon 30% · Rare 25% · Epic 13% · Legendary 7%.</span><br>' +
       '<input id="crateCode" type="text" placeholder="CRATE-XXXXXX" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
       '<button data-redeem="1" style="margin-top:8px;">REDEEM A CRATE CODE</button><br>';
-    g += "<br>THE SHOP (fixed gear, paid from your Bank):<br>";
+    g += "<br>FIXED GEAR FOR SALE:<br>";
     ON.GEAR.forEach(function(it){
       if ((c.items || []).some(function(x){ return x.name === it.name; })) return;
       g += '<span style="color:' + ON.RARCOLORS[it.rarity] + '"><b>' + it.rarity + " " + it.name + "</b></span> · $" + it.price + " · " + it.blurb + ' <button data-buy="' + it.id + '">BUY</button><br>';
     });
     if (gearMsg) g += "<br><b>" + gearMsg + "</b>";
-    el("gearBox").innerHTML = g;
+    el("sableBox").innerHTML = g;
+    var st = '<span class="muted">Supplies for tonight. Buy before the night starts; they apply on their own when it does.</span><br><br>' +
+      "SUPPLY BAGS: +3 bags at the start of your next night. <b>$20</b> " + (c.prep.bags ? "· <b>READY FOR TONIGHT</b>" : '<button data-prep="bags">BUY</button>') + "<br>" +
+      "A LOOKOUT'S NUMBER: a lookout on the corner for your next night, heat gains cut. <b>$15</b> " + (c.prep.lookout ? "· <b>READY FOR TONIGHT</b>" : '<button data-prep="lookout">BUY</button>') + "<br>";
+    if (storeMsg) st += "<br><b>" + storeMsg + "</b>";
+    el("storeBox").innerHTML = st;
+    el("bankBox").innerHTML = "YOUR BANK: <b>$" + c.bank + "</b><br><span class=\"muted\">Cash you finish a night with banks here at dawn. The shops draw from the Bank, never from tonight's pocket.</span>";
     el("charBox").querySelectorAll("[data-plus]").forEach(function(b){ b.onclick = function(){ ON.allocate(b.getAttribute("data-plus")); renderChar(); }; });
-    el("gearBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
-    el("gearBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
-    el("gearBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
-    el("gearBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCrate(inp ? inp.value : ""); renderChar(); }; });
+    el("charBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
+    el("sableBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
+    el("sableBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
+    el("sableBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCrate(inp ? inp.value : ""); renderChar(); }; });
+    el("storeBox").querySelectorAll("[data-prep]").forEach(function(b){ b.onclick = function(){ storeMsg = ON.buyPrep(b.getAttribute("data-prep")); renderChar(); }; });
   }
   renderChar();
 
