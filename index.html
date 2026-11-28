@@ -171,6 +171,10 @@
     <h2>🏦 THE BANK</h2>
     <div id="bankBox"></div>
   </div>
+  <div class="card">
+    <h2>📣 SPONSORS OF THE BLOCK</h2>
+    <div id="sponsorBox"></div>
+  </div>
   </div>
   <div id="tabBag" class="tabpanel hidden">
   <div class="card">
@@ -421,8 +425,8 @@ var ON = (function(){
                    ride:["Tuned Bike","Quiet Coupe","Old Sedan","Borrowed Scooter"],
                    crew:["Whistle Chain","Blessing Pin","Corner Banner","Runner's Band"] };
   var LOOTPRE = { Common:"Worn", Uncommon:"Clean", Rare:"Polished", Epic:"Midnight", Legendary:"Legendary" };
-  function rollLoot(rand, premium){
-    var w = premium ? [25, 30, 25, 13, 7] : [50, 28, 14, 6, 2];
+  function rollLoot(rand, premium, weights){
+    var w = weights || (premium ? [25, 30, 25, 13, 7] : [50, 28, 14, 6, 2]);
     var roll = rand() * 100, ri = 4, acc = 0;
     for (var i = 0; i < w.length; i++){ acc += w[i]; if (roll < acc){ ri = i; break; } }
     var slots = ["kicks", "kit", "ride", "crew"];
@@ -738,6 +742,56 @@ var ON = (function(){
     saveChar(c);
     return "PREMIUM CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). It is in your bag.";
   }
+  /* The money kit. Every paid code in the game: prefix, checksum salt, one job. */
+  var CODE_KINDS = {
+    CRATE:{ salt:197, label:"Sable's Crate" }, ROSA:{ salt:211, label:"Rosa's Crate" }, EMPC:{ salt:223, label:"Empire Crate" },
+    STAR:{ salt:227, label:"Starter Bundle" }, EMPB:{ salt:229, label:"Empire Bundle" }, GOLD:{ salt:233, label:"Supporter Pass" },
+    CLUB:{ salt:239, label:"Crew Membership" } };
+  function validKindCode(prefix, code){
+    var kind = CODE_KINDS[prefix]; if (!kind) return false;
+    var raw = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (raw.indexOf(prefix) === 0) raw = raw.slice(prefix.length);
+    if (raw.length !== 6) return false;
+    var sum = 0;
+    for (var i = 0; i < 5; i++){ var ix = CRATE_ALPHABET.indexOf(raw[i]); if (ix < 0) return false; sum += ix; }
+    return CRATE_ALPHABET[(sum * kind.salt + 7) % 31] === raw[5];
+  }
+  function clubActive(c){ return !!c && (c.clubUntil || 0) > Date.now(); }
+  function grantCatalog(c, gearId){
+    var g = gearById(gearId); if (!g) return null;
+    var inst = catalogInstance(g, c); c.items.push(inst); return inst;
+  }
+  function redeemCode(code){
+    var raw = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var prefix = null;
+    for (var p in CODE_KINDS) if (raw.indexOf(p) === 0){ prefix = p; break; }
+    if (!prefix) return "That code does not check out. Paid codes start with CRATE, ROSA, EMPC, STAR, EMPB, GOLD or CLUB, then a dash and six characters, exactly as they came in the email.";
+    if (!validKindCode(prefix, code)) return "That " + prefix + " code does not check out. Copy it exactly as it came in the email.";
+    var norm = prefix + "-" + raw.slice(prefix.length);
+    var c = loadChar(); c.usedCrates = c.usedCrates || [];
+    if (c.usedCrates.indexOf(norm) >= 0) return "That code was already redeemed on this device.";
+    if (prefix === "GOLD" && c.supporter) return "You are already a Supporter, and it is permanent. That GOLD code is still good: gift it to another player.";
+    c.usedCrates.push(norm);
+    var it, msg;
+    if (prefix === "CRATE"){ it = rollLoot(Math.random, true); it.uid = "i" + (c.nextUid++); c.items.push(it);
+      msg = "PREMIUM CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). It is in your bag."; }
+    else if (prefix === "ROSA"){ it = rollLoot(Math.random, false, [15, 25, 30, 20, 10]); it.uid = "i" + (c.nextUid++); c.items.push(it);
+      msg = "ROSA'S CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). Rosa provides. It is in your bag."; }
+    else if (prefix === "EMPC"){ it = rollLoot(Math.random, false, [5, 20, 35, 25, 15]); it.uid = "i" + (c.nextUid++); c.items.push(it);
+      msg = "EMPIRE CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). Top shelf. It is in your bag."; }
+    else if (prefix === "STAR"){ grantCatalog(c, "kicks1"); grantCatalog(c, "kit1"); c.bank += 150;
+      msg = "STARTER BUNDLE OPENED: Clean Kicks and a Burner Phone are in your bag, and $150 landed in your Bank. Rosa says spend it like you mean it."; }
+    else if (prefix === "EMPB"){ grantCatalog(c, "ride2"); grantCatalog(c, "kit2"); c.bank += 500; it = rollLoot(Math.random, true); it.uid = "i" + (c.nextUid++); c.items.push(it);
+      msg = "EMPIRE BUNDLE OPENED: a Quiet Coupe and Sable's Ledger are in your bag, $500 landed in your Bank, and the premium roll dropped " + it.rarity + " " + it.name + ". An empire in a box."; }
+    else if (prefix === "GOLD"){ c.supporter = true;
+      var pin = { uid:"i" + (c.nextUid++), name:"Rosa's Own Rose", slot:"crew", rarity:"Legendary", atk:2, def:6, connect:3, heatCut:0, sableOff:0, img:"g-roses-blessing-pin.jpg", worth:140 };
+      c.items.push(pin);
+      msg = "SUPPORTER. Your @name runs gold now, and Rosa's Own Rose (Legendary crew pin) is in your bag. It never comes off the books: supporter is permanent. Thank you for keeping the Block lit."; }
+    else if (prefix === "CLUB"){ c.clubUntil = Math.max(Date.now(), c.clubUntil || 0) + 30 * 86400000;
+      msg = "CREW MEMBERSHIP ACTIVE: +3 max energy, a second daily meeting with every boss, and a gold @name, until " + new Date(c.clubUntil).toLocaleDateString() + ". Welcome to the crew."; }
+    saveChar(c);
+    return msg;
+  }
   var PREP = { bags:{ price:20, label:"Supply bags" }, lookout:{ price:15, label:"A lookout's number" } };
   function buyPrep(kind){
     var p = PREP[kind]; if (!p) return "The Corner Store does not stock that.";
@@ -795,7 +849,7 @@ var ON = (function(){
     { id:"club", name:"Nightclub", price:20000 }, { id:"casino", name:"The Toll Casino", price:60000 } ];
   function propById(id){ for (var i = 0; i < PROPS.length; i++) if (PROPS[i].id === id) return PROPS[i]; return null; }
   function propRate(c){ var rate = 0; for (var i = 0; i < PROPS.length; i++) rate += (PROPS[i].price / 25) * ((c.props || {})[PROPS[i].id] || 0); return rate; }
-  function maxEnergy(c){ return 9 + levelOf(c.xp); }
+  function maxEnergy(c){ return 9 + levelOf(c.xp) + (clubActive(c) ? 3 : 0); }
   function settle(c){
     var now = Date.now();
     if (c.en === undefined || c.en === null) c.en = maxEnergy(c);
@@ -950,7 +1004,8 @@ var ON = (function(){
     if (!bossOpen(idx, c)) return { ok:false, msg:"The ladder is climbed in order. Beat " + BOSSES[idx - 1].name + " first." };
     var today = todayKey();
     if (!c.bossDay || c.bossDay.d !== today) c.bossDay = { d:today, tried:[] };
-    if (c.bossDay.tried.indexOf(idx) >= 0) return { ok:false, msg:b.name + " is done with you for today. Bosses take one meeting a day. Come back tomorrow." };
+    var triesToday = c.bossDay.tried.filter(function(x){ return x === idx; }).length, meetLimit = clubActive(c) ? 2 : 1;
+    if (triesToday >= meetLimit) return { ok:false, msg:b.name + " is done with you for today. " + (meetLimit === 2 ? "Crew members get two meetings a day, and both of yours are spent." : "Bosses take one meeting a day; Crew Membership buys a second.") + " Come back tomorrow." };
     if (Math.floor(c.en) < 3) return { ok:false, msg:"A boss fight takes 3 energy. You have " + Math.floor(c.en) + "." };
     c.en -= 3; c.bossDay.tried.push(idx);
     var rec = loadRec(), firstWin = (c.bossWins || []).indexOf(idx) < 0;
@@ -969,7 +1024,7 @@ var ON = (function(){
         (idx === 0 ? " Rosa smiles. 'You work for me now. Officially.'" : "") + (lvlUps ? " LEVEL UP!" : "") };
     }
     c.xp += 5; rec.char = c; saveRec(rec);
-    return { ok:true, win:false, msg:b.name + " sends you home with a lesson. +5 XP. One meeting a day: gear up and come back tomorrow." };
+    return { ok:true, win:false, msg:b.name + " sends you home with a lesson. +5 XP. Bosses reset daily: gear up and come back tomorrow." };
   }
   function buySupply(kind){
     var c = loadChar();
@@ -991,7 +1046,7 @@ var ON = (function(){
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            buyCrate:buyCrate, rollLoot:rollLoot, sell:sell, unequip:unequip, worthOf:worthOf, sellPrice:sellPrice, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
-           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP, TIERS:TIERS, PROPS:PROPS, doJob:doJob, buyProp:buyProp, collectProps:collectProps, propRate:propRate, rivals:rivals, fight:fight, fightOdds:fightOdds, buySupply:buySupply, resetAll:resetAll, masteryLvl:masteryLvl, MASTERY_AT:MASTERY_AT, imgFor:imgFor, BOSSES:BOSSES, bossFight:bossFight, bossOdds:bossOdds, bossOpen:bossOpen, tierOpen:tierOpen, maxEnergy:maxEnergy, jobById:jobById, settle:settle,
+           validCrateCode:validCrateCode, redeemCrate:redeemCrate, redeemCode:redeemCode, validKindCode:validKindCode, CODE_KINDS:CODE_KINDS, clubActive:clubActive, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP, TIERS:TIERS, PROPS:PROPS, doJob:doJob, buyProp:buyProp, collectProps:collectProps, propRate:propRate, rivals:rivals, fight:fight, fightOdds:fightOdds, buySupply:buySupply, resetAll:resetAll, masteryLvl:masteryLvl, MASTERY_AT:MASTERY_AT, imgFor:imgFor, BOSSES:BOSSES, bossFight:bossFight, bossOdds:bossOdds, bossOpen:bossOpen, tierOpen:tierOpen, maxEnergy:maxEnergy, jobById:jobById, settle:settle,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -1018,6 +1073,7 @@ var ON = (function(){
     var xpPct = next ? Math.min(100, Math.round((c.xp - floorXp) / (next - floorXp) * 100)) : 100;
     var en = Math.floor(c.en), max = ON.maxEnergy(c);
     box.innerHTML = "<b>LEVEL " + lvl + " · " + ON.rankOf(lvl) + "</b> · " + ON.pathShort(c) + "<br>" +
+      ((typeof member === "function" && member()) ? (((c.supporter || ON.clubActive(c)) ? '<span style="color:#f2c14e"><b>@' + member().username + "</b></span>" : "@" + member().username) + (c.supporter ? ' <span style="color:#f2c14e">⭐ SUPPORTER</span>' : "") + (ON.clubActive(c) ? ' <span style="color:#f2c14e">· CREW UNTIL ' + new Date(c.clubUntil).toLocaleDateString().toUpperCase() + "</span>" : "") + "<br>") : "") +
       "XP " + c.xp + (next ? " / " + next : " (max)") +
       '<div class="heatbar"><div class="heatfill" style="background:#2f6bc0; width:' + xpPct + '%"></div></div>' +
       "⚡ ENERGY <b>" + en + " / " + max + "</b> <span class=\"muted\">(refills over time; leveling refills it free)</span>" +
@@ -1083,7 +1139,8 @@ var ON = (function(){
     var h = '<span class="muted">The ladder. Rosa is the first of many: beat them in order, one meeting per boss per day. First wins pay in full and drop signature loot.</span>';
     ON.BOSSES.forEach(function(b, i){
       var open = ON.bossOpen(i, c), beaten = (c.bossWins || []).indexOf(i) >= 0;
-      var tried = c.bossDay && c.bossDay.d === ON.today() && (c.bossDay.tried || []).indexOf(i) >= 0;
+      var tries = (c.bossDay && c.bossDay.d === ON.today()) ? (c.bossDay.tried || []).filter(function(x){ return x === i; }).length : 0;
+      var tried = tries >= (ON.clubActive(c) ? 2 : 1);
       h += '<div class="jobrow"><img class="gimg" src="' + b.img + '"> <b>' + b.name + "</b>" + (beaten ? ' <span style="color:var(--amber)">✔ BEATEN</span>' : open ? "" : " 🔒") +
         '<br><span class="muted">' + b.title + "<br>ATK " + b.atk + " · DEF " + b.def + " · pays $" + b.pay + " · +" + b.xp + " XP · your odds " + Math.round(ON.bossOdds(i) * 100) + "%</span> " +
         (open && !tried ? '<button class="minibtn" data-boss="' + i + '">FACE THE BOSS</button>' : tried ? '<span class="muted">Done for today.</span>' : "") + "</div>";
@@ -1142,13 +1199,25 @@ var ON = (function(){
     g += '<img class="gimg sm" src="g-crate.jpg"> ' + "SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
       ' <button class="minibtn" data-crate="1">OPEN A CRATE</button><br>' +
       '<span class="muted">Bank crate odds: Common 50% · Uncommon 28% · Rare 14% · Epic 6% · Legendary 2%.</span><br>' +
-      '<div class="moneybox"><b>PREMIUM CRATE · $3</b><br>' +
-      "One crate code, emailed to you after checkout. Redeem it below for one premium roll.<br>" +
-      '<span class="muted">Premium odds: Common 25% · Uncommon 30% · Rare 25% · Epic 13% · Legendary 7%.</span><br>' +
+      '<div class=\"moneybox\"><b>💰 THE MONEY DOORS</b><br>' +
+      "Real money, real simple: check out at Stripe, a code lands in your email, and you redeem it right here. Every code works once, on the device that redeems it.<br>" +
+      "<b>SABLE'S CRATE · $3</b> · one premium roll · odds 25/30/25/13/7<br>" +
       '<a href="https://buy.stripe.com/8x25kE880545cW6bVbbQY0c" target="_blank">BUY A CRATE CODE</a><br>' +
-      '<span class="muted">Missing a code, or a question? strongmindgrow@gmail.com</span></div>' +
-      '<input id="crateCode" type="text" placeholder="CRATE-XXXXXX" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
-      '<button data-redeem="1" style="margin-top:8px;">REDEEM A CRATE CODE</button><br>';
+      "<b>ROSA'S CRATE · $5</b> · a better roll · odds 15/25/30/20/10<br>" +
+      '<a href="https://buy.stripe.com/9B6cN6fAseEF4pA2kBbQY0d" target="_blank">BUY A ROSA CRATE CODE</a><br>' +
+      "<b>EMPIRE CRATE · $10</b> · the best roll in the game · odds 5/20/35/25/15<br>" +
+      '<a href="https://buy.stripe.com/14AdRaag86896xIcZfbQY0e" target="_blank">BUY AN EMPIRE CRATE CODE</a><br>' +
+      "<b>STARTER BUNDLE · $4.99</b> · fixed contents: Clean Kicks, a Burner Phone, $150 Bank<br>" +
+      '<a href="https://buy.stripe.com/5kQbJ2gEw0NPcW67EVbQY0f" target="_blank">BUY THE STARTER BUNDLE</a><br>' +
+      "<b>EMPIRE BUNDLE · $9.99</b> · fixed contents: Quiet Coupe, Sable's Ledger, $500 Bank, one premium roll<br>" +
+      '<a href="https://buy.stripe.com/eVqdRacog2VX09k1gxbQY0g" target="_blank">BUY THE EMPIRE BUNDLE</a><br>' +
+      "<b>SUPPORTER PASS · $5</b> · permanent: gold @name, Rosa's Own Rose pin, the supporter mark" + (c.supporter ? " · <b>YOU ARE A SUPPORTER ⭐</b>" : "") + "<br>" +
+      '<a href="https://buy.stripe.com/7sY9AUewocwxaNY8IZbQY0h" target="_blank">BECOME A SUPPORTER</a><br>' +
+      "<b>CREW MEMBERSHIP · $5/month</b> · 30 days per code: +3 max energy, a second daily boss meeting, gold @name" + (ON.clubActive(c) ? " · <b>CREW ACTIVE UNTIL " + new Date(c.clubUntil).toLocaleDateString().toUpperCase() + "</b>" : "") + "<br>" +
+      '<a href="https://buy.stripe.com/5kQdRaag8cwx09k0ctbQY0i" target="_blank">JOIN THE CREW</a><br>' +
+      '<span class=\"muted\">Missing a code, or a question? strongmindgrow@gmail.com</span></div>' +
+      '<input id="crateCode" type="text" placeholder="YOUR CODE: CRATE-, ROSA-, EMPC-, STAR-, EMPB-, GOLD-, CLUB-" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
+      '<button data-redeem="1" style="margin-top:8px;">REDEEM A CODE</button><br>';
     g += "<br>FIXED GEAR FOR SALE:<br>";
     ON.GEAR.forEach(function(it){
       if ((c.items || []).some(function(x){ return x.name === it.name; })) return;
@@ -1162,11 +1231,18 @@ var ON = (function(){
     if (storeMsg) st += "<br><b>" + storeMsg + "</b>";
     el("storeBox").innerHTML = st;
     el("bankBox").innerHTML = "YOUR BANK: <b>$" + c.bank + "</b><br><span class=\"muted\">Every dollar lands here: jobs, fights, property takes, sell-backs. Every shop draws from it.</span>";
+    var spBox = el("sponsorBox");
+    if (spBox) spBox.innerHTML = "Three signs hang over the Block. A sponsor buys the sign, never a win: points have no cash value, and there are no paid prize entries.<br><br>" +
+      "📣 <b>THE BOARD</b> · $25/week · your name and one line over the daily Board<br>" +
+      "⭐ <b>THE WORD OF THE WEEK</b> · $25/week · your name rides the week's blessing<br>" +
+      "👑 <b>THE BOSS LADDER</b> · $50/month · presented by you, over every boss<br><br>" +
+      '<span class="muted">Every sponsor is approved by hand before the sign goes up. No gambling, no adult, no crypto schemes.</span><br>' +
+      '<a href="mailto:strongmindgrow@gmail.com?subject=ONE%20NIGHT%20sponsor">SPONSOR THE BLOCK · strongmindgrow@gmail.com</a>';
     el("charBox").querySelectorAll("[data-plus]").forEach(function(b){ b.onclick = function(){ ON.allocate(b.getAttribute("data-plus")); renderChar(); }; });
     el("charBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
     el("sableBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
     el("sableBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
-    el("sableBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCrate(inp ? inp.value : ""); renderChar(); }; });
+    el("sableBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCode(inp ? inp.value : ""); renderChar(); }; });
     el("storeBox").querySelectorAll("[data-supply]").forEach(function(b){ b.onclick = function(){ storeMsg = ON.buySupply(b.getAttribute("data-supply")); renderChar(); }; });
     renderBag(); renderDash(); renderJobs(); renderProps(); renderFight(); renderBosses(); renderRec();
   }
@@ -1285,13 +1361,15 @@ var ON = (function(){
     var bt = el("boardText"); if (!bt) return;
     fetch(BT_API + "?nights=1&today=" + encodeURIComponent(ON.today())).then(function(r){ return r.json(); }).then(function(res){
       if (!res.ok){ bt.textContent = "The board is quiet tonight."; return; }
-      var lines = [];
+      var lines = ["📣 Board sponsor: your business here · $25/week · strongmindgrow@gmail.com"];
+      var meB = (typeof member === "function") ? member() : null, myCB = ON.char(), goldB = !!(meB && (myCB.supporter || ON.clubActive(myCB)));
+      function nmB(u){ return (goldB && meB && u === meB.username) ? '<span style="color:#f2c14e"><b>@' + u + "</b></span>" : "@" + u; }
       if (res.board && res.board.length){
         lines.push("TODAY:");
-        res.board.forEach(function(x, i){ lines.push((i + 1) + ". @" + x.username + " · " + x.grade + " · $" + x.cash); });
+        res.board.forEach(function(x, i){ lines.push((i + 1) + ". " + nmB(x.username) + " · " + x.grade + " · $" + x.cash); });
       } else lines.push("No member has posted a day yet. The top spot is empty and it has your name's shape.");
-      if (res.wall && res.wall.length) lines.push("KINGPIN WALL: " + res.wall.map(function(w){ return "@" + w.username + " ×" + w.kingpins; }).join(" · "));
-      if (res.recent && res.recent.length) lines.push("LATEST: " + res.recent.slice(0, 3).map(function(x){ return "@" + x.username + " " + x.grade + " $" + x.cash; }).join(" · "));
+      if (res.wall && res.wall.length) lines.push("KINGPIN WALL: " + res.wall.map(function(w){ return nmB(w.username) + " ×" + w.kingpins; }).join(" · "));
+      if (res.recent && res.recent.length) lines.push("LATEST: " + res.recent.slice(0, 3).map(function(x){ return nmB(x.username) + " " + x.grade + " $" + x.cash; }).join(" · "));
       bt.innerHTML = lines.join("<br>");
     }).catch(function(){ bt.textContent = "The board is out of reach right now. The night is not."; });
   }
@@ -1333,7 +1411,7 @@ var ON = (function(){
     ON.bless(false); renderChar(); renderWord(); renderMember(); renderBoard(); checkGate();
   };
   ON.bless(uiRec().wordWeek === ON.weekStamp());
-  renderMember(); renderBoard(); renderWord(); checkGate();
+  renderMember(); renderBoard(); renderWord(); checkGate(); renderChar();
 })();
 </script>
 </body>
