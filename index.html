@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONE NIGHT: a two-minute run on the Block</title>
+<meta name="description" content="Start with $20 and a bag. Ten cards. One night. Broke, Survived, Came Up, or Kingpin: a two-minute run game from Dog Park Games.">
+<meta property="og:title" content="ONE NIGHT">
+<meta property="og:description" content="Start with $20 and a bag. Ten cards. One night. How does your night end?">
+<meta property="og:image" content="hero.jpg">
+<style>
+  :root{
+    --bg:#14101d; --panel:#1e1830; --panel2:#261d3d; --ink:#f2ead8; --dim:#b7a9d6;
+    --amber:#f2c14e; --acid:#9fe870; --red:#ff6b5e; --violet:#7c5cd6; --line:#3a2d5c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--ink); font-family:Georgia,'Times New Roman',serif;}
+  body{max-width:560px; margin:0 auto; padding:0 14px 48px;}
+  .hero{width:100%; border-radius:0 0 14px 14px; display:block;}
+  h1{font-size:44px; letter-spacing:2px; text-align:center; margin:14px 0 2px; color:var(--amber);}
+  .tag{text-align:center; color:var(--dim); font-style:italic; margin-bottom:16px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0;}
+  .card h2{font-size:15px; letter-spacing:2px; color:var(--amber); margin-bottom:8px;}
+  button{font-family:inherit; cursor:pointer; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--ink); padding:14px 16px; font-size:17px; width:100%; text-align:left;}
+  button:hover{border-color:var(--amber);}
+  button:disabled{opacity:.38; cursor:not-allowed;}
+  button .sub{display:block; font-size:13px; color:var(--dim); margin-top:3px;}
+  .bigbtn{background:var(--violet); border-color:var(--violet); color:#fff; text-align:center; font-size:19px; margin:6px 0;}
+  .goldbtn{background:var(--amber); border-color:var(--amber); color:#241a02; text-align:center; font-size:19px; margin:6px 0;}
+  .stats{position:sticky; top:0; z-index:5; background:var(--bg); padding:10px 0 8px; border-bottom:1px solid var(--line);}
+  .stats .row{display:flex; justify-content:space-between; font-size:19px;}
+  .stats .row b{color:var(--amber);}
+  .heatbar{height:8px; background:#2c2147; border-radius:4px; margin-top:7px; overflow:hidden;}
+  .heatfill{height:100%; background:linear-gradient(90deg,var(--amber),var(--red)); width:10%; transition:width .4s;}
+  .cardimg{width:100%; border-radius:10px; display:block; margin-bottom:12px;}
+  .ctitle{font-size:26px; margin-bottom:6px;}
+  .ctext{color:var(--ink); line-height:1.45; margin-bottom:14px;}
+  .result{background:#171126; border:1px dashed var(--violet); border-radius:10px; padding:12px; line-height:1.45; margin:12px 0; display:none;}
+  .grade{font-size:52px; text-align:center; letter-spacing:3px; color:var(--amber); margin:8px 0;}
+  .stamp{border:3px solid var(--amber); border-radius:10px; padding:14px; text-align:center; transform:rotate(-2deg); margin:14px 0;}
+  .muted{color:var(--dim); font-size:14px; line-height:1.5;}
+  .center{text-align:center;}
+  .hidden{display:none;}
+  .flash{animation:fl .5s;}
+  @keyframes fl{0%{background:#3d2c6e;}100%{background:var(--panel);}}
+  a{color:var(--amber);}
+</style>
+</head>
+<body>
+
+<div id="homeScreen">
+  <img class="hero" src="hero.jpg" alt="The Block at night">
+  <h1>ONE NIGHT</h1>
+  <p class="tag">Start with $20 and a bag. Ten cards. One night.</p>
+  <div class="card">
+    <h2>HOW A NIGHT WORKS</h2>
+    <p class="muted">Every night you get ten cards. Each card is one moment on the Block:
+    a buyer, a patrol, a favor, a risk. Two choices, big and clear. Every choice moves your
+    💵 Cash, your 📦 Stash, or your 🔥 Heat, right now, where you can see it.
+    Heat hits 100 and the Wardens raid: the night is over. Finish all ten cards and the
+    night grades you: <b>BUSTED, BROKE, SURVIVED, CAME UP, or KINGPIN</b>.
+    A night takes about two minutes. Tomorrow there is a new one.</p>
+  </div>
+  <button class="goldbtn" id="dailyBtn">🌙 PLAY TONIGHT'S NIGHT</button>
+  <button class="bigbtn" id="freeBtn">🎲 PLAY A FREE NIGHT</button>
+  <div class="card" id="recordsCard">
+    <h2>YOUR NIGHTS</h2>
+    <p class="muted" id="recordsText">No nights yet. Your first one is waiting.</p>
+  </div>
+  <div class="card">
+    <h2>MORE NIGHTS ARE COMING</h2>
+    <p class="muted">Themed night packs are on the way: Rooftop Nights, Rainy Season,
+    Festival Weekend. New cards, new characters, new ways to lose it all on card nine.
+    The free night is always free. From the world of
+    <a href="https://dogparkgames.github.io/breakthrough/">BREAKTHROUGH</a>, by Dog Park Games.</p>
+  </div>
+</div>
+
+<div id="nightScreen" class="hidden">
+  <div class="stats">
+    <div class="row">
+      <span>💵 <b id="stCash">20</b></span>
+      <span>📦 <b id="stStash">5</b></span>
+      <span>🔥 <b id="stHeat">10</b></span>
+      <span id="stCard">Card 1/10</span>
+    </div>
+    <div class="heatbar"><div class="heatfill" id="heatFill"></div></div>
+  </div>
+  <div class="card" id="playCard">
+    <img class="cardimg" id="cImg" src="hero.jpg" alt="">
+    <div class="ctitle" id="cTitle"></div>
+    <p class="ctext" id="cText"></p>
+    <div class="result" id="cResult"></div>
+    <div id="cChoices"></div>
+    <button class="bigbtn hidden" id="nextBtn">NEXT CARD →</button>
+  </div>
+</div>
+
+<div id="endScreen" class="hidden">
+  <h1 style="font-size:34px;">THE NIGHT ENDS</h1>
+  <div class="stamp">
+    <div class="muted" id="endKind">TONIGHT'S NIGHT</div>
+    <div class="grade" id="endGrade">SURVIVED</div>
+    <p id="endLine"></p>
+  </div>
+  <div class="card">
+    <h2>THE TALLY</h2>
+    <p class="muted" id="endTally"></p>
+  </div>
+  <button class="goldbtn" id="shareBtn">📤 SHARE MY NIGHT CARD</button>
+  <button class="bigbtn" id="againBtn">🌙 PLAY ANOTHER NIGHT</button>
+  <button id="homeBtn">Back to the corner</button>
+  <p class="muted center" id="shareMsg" style="margin-top:10px;"></p>
+</div>
+
+<script>
+"use strict";
+/* ================= ONE NIGHT engine ================= */
+var ON = (function(){
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function mulberry(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hashStr(s){ var h = 2166136261; for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function root9(n){ n = Math.abs(Math.round(n)); while (n > 9){ var s = 0, t = n; while (t > 0){ s += t % 10; t = Math.floor(t/10); } n = s; } return n; }
+
+  /* Card pool. fx deltas: c cash, s stash, h heat. risk: p = chance the bad side lands. */
+  var POOL = [
+    { id:"first-buyer", img:"ing-moonmint.jpg", title:"A Regular Walks Up",
+      text:"He knows the product, he knows the price, and he is not in a talking mood. Two bags, if you have them.",
+      choices:[
+        { t:"Sell him 2 bags", s:"+$24 · stash -2 · heat +6", req:{stash:2}, d:{c:24,s:-2,h:6}, note:"Clean deal. He nods once and melts into the dark." },
+        { t:"Hold out for better", s:"heat -3 · nothing moves", d:{h:-3}, note:"He shrugs and goes. The night air cools a little." } ] },
+    { id:"rosa-truck", img:"ing-honeysap.jpg", title:"Rosa's Truck",
+      text:"Rosa is slammed and her window hand just quit. She looks at you like you are a answer to a prayer.",
+      choices:[
+        { t:"Work her window", s:"+$30 · heat -4 · honest money", d:{c:30,h:-4}, note:"Apron on, head down. Rosa pays cash and the Block sees you working, not dealing." },
+        { t:"Work her crowd instead", s:"+$45 · stash -3 · heat +10", req:{stash:3}, d:{c:45,s:-3,h:10}, note:"Her whole line buys. Rosa sees it. Rosa says nothing. That is worse." } ] },
+    { id:"lou-coin", img:"eff-spark.jpg", title:"Old Lou's Coin",
+      text:"Old Lou has been on this corner longer than the corner. He holds up a coin. \"Ten dollars. Double or nothing. One flip.\"",
+      choices:[
+        { t:"Flip for it", s:"risk: win +$10 or lose $10", req:{cash:10}, risk:{p:0.5, good:{c:10}, bad:{c:-10},
+            gn:"The coin spins, lands, grins up at you. Lou pays like it hurts him.", bn:"Tails. Lou pockets your ten with grandfatherly sorrow."} },
+        { t:"Walk away", s:"heat -3 · keep your money", d:{h:-3}, note:"Lou tips his hat. \"Smart ones walk. Broke ones flip.\" He means you are smart. Probably." } ] },
+    { id:"lookout", img:"ing-lantern.jpg", title:"The Lookout",
+      text:"A kid on a bike, maybe twelve, maybe forty in kid years. \"I see everything on this block. Eight bucks and I see it for you.\"",
+      choices:[
+        { t:"Hire the lookout", s:"-$8 · heat gains cut all night", req:{cash:8}, d:{c:-8}, flag:"lookout", note:"He vanishes. Twice tonight a whistle will save your skin: every heat gain drops by 3." },
+        { t:"Save the money", s:"heat +4 · you feel watched", d:{h:4}, note:"He rides off slow. Somewhere out there, somebody is looking at this corner." } ] },
+    { id:"warden-patrol", img:"eff-static.jpg", title:"Warden Patrol", when:function(st){ return st.heat >= 35; },
+      text:"Boots on wet pavement, radios crackling. The Wardens are walking the Block tonight and your name has a smell.",
+      choices:[
+        { t:"Lay low an hour", s:"heat -20 · lose the moment", d:{h:-20}, note:"You sit in Rosa's back room smelling of soup until the boots fade." },
+        { t:"Keep dealing through it", s:"risk: big money or a shakedown", risk:{p:0.35, good:{c:30,h:8}, bad:{c:-40,h:-999},
+            gn:"Bold as brass and twice as lucky. The patrol passes a fortune in motion.",
+            bn:"SHAKEDOWN. They take $40, half your stash, and your dignity. Heat resets while you catch your breath.", badFx:"shakedown"} } ] },
+    { id:"bulk-buyer", img:"ing-ironbark.jpg", title:"The Bulk Buyer", when:function(st){ return st.stash >= 5; },
+      text:"A quiet man with a clean car and dirty money. He does not haggle. He buys in weight or not at all.",
+      choices:[
+        { t:"Sell him 6 bags", s:"+$90 · stash -6 · heat +14", req:{stash:6}, d:{c:90,s:-6,h:14}, note:"Ninety dollars, hand to hand. The clean car rolls away and the whole block exhales." },
+        { t:"Sell him 3 bags", s:"+$40 · stash -3 · heat +7", req:{stash:3}, d:{c:40,s:-3,h:7}, note:"He respects the caution. He also remembers it." } ] },
+    { id:"sable-price", img:"ing-voidcap.jpg", title:"Sable's Price", when:function(st){ return st.stash <= 2; },
+      text:"Your stash is thin and Sable knows it before you say a word. Her prices are a tax on desperation.",
+      choices:[
+        { t:"Buy 5 bags at $7", s:"-$35 · stash +5", req:{cash:35}, d:{c:-35,s:5}, note:"Restocked. Sable smiles like a ledger closing." },
+        { t:"Take her front", s:"stash +4 · you owe her $20 at night's end", d:{s:4}, flag:"debt", note:"Four bags, no cash down. Sable collects at dawn, one way or another. The night will take $20 before it grades you." } ] },
+    { id:"rainy-rush", img:"eff-bloom.jpg", title:"Rainy Rush",
+      text:"The rain drives everyone under the awnings and the whole block gets thirsty at once. Prices are whatever you say they are.",
+      choices:[
+        { t:"Sell 3 at the rush price", s:"+$54 · stash -3 · heat +8", req:{stash:3}, d:{c:54,s:-3,h:8}, note:"Three bags gone in four minutes. Rain is good for business and bad for hiding." },
+        { t:"Stay dry, stay quiet", s:"heat -6", d:{h:-6}, note:"You watch the money weather pass. Safer. Poorer. Alive." } ] },
+    { id:"desperate-one", img:"eff-void.jpg", title:"The Desperate One",
+      text:"Hands shaking, eyes everywhere but on you. He will pay double for two bags and he will not say why. Men like this bring weather.",
+      choices:[
+        { t:"Sell him 2, double price", s:"+$40 · stash -2 · heat +12 · risk: he is trouble", req:{stash:2}, risk:{p:0.25, good:{c:40,s:-2,h:12}, bad:{c:40,s:-2,h:27},
+            gn:"He pays, he runs, the night swallows him. Whatever that was, it is not yours anymore.",
+            bn:"He pays, he runs, and two sets of eyes you did not see follow him past your corner. Heat pours in."} },
+        { t:"Turn him away", s:"heat -2 · not your problem", d:{h:-2}, note:"He begs once, then goes. Your corner stays clean." } ] },
+    { id:"roses-favor", img:"ing-duskberry.jpg", title:"Mama Rose's Favor",
+      text:"Mama Rose needs a package carried three blocks and she only trusts blood or fools. Tonight, you qualify as one of them.",
+      choices:[
+        { t:"Run her errand", s:"heat -10 · her blessing: next sale +$10", d:{h:-10}, flag:"favor", note:"Three quiet blocks. Rose's blessing rides with you: your next earning sale pays $10 more." },
+        { t:"Not tonight, Rose", s:"nothing changes", d:{}, note:"She nods like she expected it. That nod costs more than the errand would have." } ] },
+    { id:"rival-corner", img:"ing-peppercress.jpg", title:"The Rival",
+      text:"Somebody new is working your corner's far end at two dollars under you, and the block is drifting his way.",
+      choices:[
+        { t:"Match his price, sell 3", s:"+$27 · stash -3 · heat +4", req:{stash:3}, d:{c:27,s:-3,h:4}, note:"Thinner money, but the corner remembers whose it is." },
+        { t:"Move corners, sell 1 quiet", s:"+$12 · stash -1 · heat -8", req:{stash:1}, d:{c:12,s:-1,h:-8}, note:"New shadows, cooler air. One sale, no audience." } ] },
+    { id:"dropped-pouch", img:"ing-ghostroot.jpg", title:"A Dropped Pouch",
+      text:"Under the bench, half in a puddle: a pouch with three bags in it. Somebody's whole night, dropped. Nobody saw it fall. Nobody but you.",
+      choices:[
+        { t:"Keep it", s:"stash +3 · heat +5", d:{s:3,h:5}, note:"Three bags richer. Somewhere on this block, somebody is having the worst night of their life." },
+        { t:"Turn it in at the truck", s:"+$5 tip · heat -8 · the block notices kindness", d:{c:5,h:-8}, note:"Rosa puts the word out. The block's memory is long, and tonight it owes you." } ] },
+    { id:"big-talker", img:"ing-sunquartz.jpg", title:"The Big Talker", when:function(st){ return st.stash >= 4; },
+      text:"Gold chain, loud laugh, louder promises. He wants everything you are holding and he wants the whole block to watch him buy it.",
+      choices:[
+        { t:"Sell him the whole stash", s:"risk: $14 a bag, or he is all talk", risk:{p:0.4, good:{}, bad:{h:6}, sellAll:14,
+            gn:"Every last bag, gone at $14 a piece, and the block saw all of it.",
+            bn:"Twenty minutes of theater and he buys nothing. The performance drew eyes, though."} },
+        { t:"Sell him 2, keep the rest", s:"+$24 · stash -2 · heat +5", req:{stash:2}, d:{c:24,s:-2,h:5}, note:"A loud sale but a real one. He leaves wanting more, which is the best advertisement." } ] },
+    { id:"quiet-hour", img:"eff-calm.jpg", title:"A Quiet Hour",
+      text:"The rain stops. The block breathes. For one hour, nothing is happening anywhere, and that is its own kind of gift.",
+      choices:[
+        { t:"Rest", s:"heat -15", d:{h:-15}, note:"You sit, you breathe, you become furniture. The Wardens walk past a statue." },
+        { t:"Watch the block", s:"heat -5 · sharp: your next risk turns lucky", d:{h:-5}, flag:"sharp", note:"You map every camera, every patrol gap, every runner. Your next gamble will land on its feet." } ] },
+    { id:"the-whale", img:"ing-truffle.jpg", title:"The Whale", when:function(st){ return st.idx >= 7; },
+      text:"Late night, long coat, real money. Five bags at twenty each, no names, no second meeting. This is the one they tell stories about.",
+      choices:[
+        { t:"Sell him 5 bags", s:"+$100 · stash -5 · heat +16", req:{stash:5}, d:{c:100,s:-5,h:16}, note:"A hundred dollars changes hands like a secret. The night will remember this, and so will the Wardens." },
+        { t:"Too hot. Pass.", s:"heat -4 · the story gets away", d:{h:-4}, note:"He shrugs and becomes a rumor. You keep your freedom and your poverty." } ] }
+  ];
+  var LAST = { id:"last-call", img:"hero.jpg", title:"Last Call",
+    text:"The sky goes the color of old bruises. Dawn is coming and the night is done asking questions. What is left in the bag?",
+    choices:[
+      { t:"Sell what's left at $8", s:"clear the stash", sellRest:8, note:"The last buyers of the night take it all at morning prices." },
+      { t:"Take it home at $5", s:"seed money for tomorrow", sellRest:5, note:"You walk home lighter. Tomorrow starts with something in hand." } ] };
+
+  var store = (typeof localStorage !== "undefined") ? localStorage : null;
+  var mem = {};
+  function loadRec(){ if (!store) return mem.rec || {}; try { return JSON.parse(store.getItem("onSaveV1") || "{}") || {}; } catch(e){ return mem.rec || {}; } }
+  function saveRec(r){ mem.rec = r; try { if (store) store.setItem("onSaveV1", JSON.stringify(r)); } catch(e){} }
+
+  var S = null;
+  function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+
+  function startNight(mode, rng){
+    var seed = (mode === "daily") ? hashStr("ON-" + todayKey()) : (Math.random() * 1e9) | 0;
+    var rand = rng || mulberry(seed);
+    var deck = POOL.slice();
+    for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    S = { mode:mode, rng:rand, cash:20, stash:5, heat:10, idx:0, deck:deck, used:{},
+          flags:{}, busted:false, over:false, best:0, log:[] };
+    return S;
+  }
+  function drawNext(){
+    if (S.idx >= 9) return LAST;
+    for (var i = 0; i < S.deck.length; i++){
+      var c = S.deck[i];
+      if (S.used[c.id]) continue;
+      if (c.when && !c.when(S)) continue;
+      S.used[c.id] = 1; return c;
+    }
+    var q = POOL[13]; S.used[q.id] = 1; return q;
+  }
+  function applyDelta(d){
+    if (!d) return;
+    if (d.c) { S.cash += d.c; if (d.c > S.best) S.best = d.c; }
+    if (d.s) S.stash = Math.max(0, S.stash + d.s);
+    if (d.h) { var dh = d.h; if (dh > 0 && S.flags.lookout) dh = Math.max(0, dh - 3); S.heat = clamp(S.heat + dh, 0, 100); }
+  }
+  function choose(card, ci){
+    var ch = card.choices[ci], note = "", d = null;
+    if (ch.sellAll){
+      var units = S.stash, total = units * ch.sellAll;
+      var badSA = S.rng() < ch.risk.p;
+      if (badSA && S.flags.sharp){ badSA = false; S.flags.sharp = false; note = "(Your homework pays off: he was about to waste your night.) "; }
+      if (badSA){ note += ch.risk.bn; applyDelta(ch.risk.bad); total = 0; }
+      else { note += ch.risk.gn; S.cash += total; if (total > S.best) S.best = total; S.stash = 0; applyDelta({h:10}); }
+      if (!badSA && total > 0 && S.flags.favor){ S.cash += 10; S.flags.favor = false; note += " Rose's blessing adds $10."; }
+    } else if (ch.sellRest){
+      var take = S.stash * ch.sellRest; S.cash += take; if (take > S.best) S.best = take; S.stash = 0; note = ch.note + (take > 0 ? " +$" + take + "." : " Nothing left to sell.");
+    } else if (ch.risk){
+      var bad = S.rng() < ch.risk.p;
+      if (bad && S.flags.sharp){ bad = false; S.flags.sharp = false; note = "(Your homework pays off: that was about to go wrong.) "; }
+      if (bad){ note += ch.risk.bn; if (ch.risk.badFx === "shakedown"){ S.cash = Math.max(0, S.cash - 40); S.stash = Math.floor(S.stash / 2); S.heat = 40; }
+        else applyDelta(ch.risk.bad); }
+      else { note += ch.risk.gn; applyDelta(ch.risk.good); d = ch.risk.good; }
+      if (!bad && d && d.c > 0 && S.flags.favor){ S.cash += 10; S.flags.favor = false; note += " Rose's blessing adds $10."; }
+    } else {
+      applyDelta(ch.d); note = ch.note; d = ch.d;
+      if (d && d.c > 0 && S.flags.favor){ S.cash += 10; S.flags.favor = false; note += " Rose's blessing adds $10."; }
+    }
+    if (ch.flag) S.flags[ch.flag] = true;
+    S.log.push(card.title + ": " + ch.t);
+    S.idx += 1;
+    if (S.heat >= 100 && !S.busted){ S.busted = true; S.stash = 0; S.cash = Math.max(0, S.cash - 30); }
+    if (S.busted || S.idx >= 10) S.over = true;
+    return note;
+  }
+  function grade(){
+    if (S.flags.debt && !S.debtPaid){ S.cash -= 20; S.debtPaid = true; }
+    if (S.busted) return { g:"BUSTED", line:"The Wardens raided at heat 100. Stash gone, $30 fine, and a story you will tell carefully." };
+    if (S.cash <= 10) return { g:"BROKE", line:"The night took more than it gave. The corner will be there tomorrow. So will you." };
+    if (S.cash <= 59) return { g:"SURVIVED", line:"Rent is still rent, but you walked home with your freedom and a little more than you started with." };
+    if (S.cash <= 149) return { g:"CAME UP", line:"A real night's work. The block noticed, the stash moved, and you are still standing." };
+    return { g:"KINGPIN", line:"One night, one legend. They will tell this one at Rosa's truck for a month." };
+  }
+  function finish(){
+    var gr = grade();
+    var rec = loadRec(); rec.nights = (rec.nights || 0) + 1;
+    rec.best = Math.max(rec.best || 0, S.cash);
+    if (gr.g === "KINGPIN") rec.kingpins = (rec.kingpins || 0) + 1;
+    rec.lastGrade = gr.g; rec.lastCash = S.cash;
+    if (S.mode === "daily") rec.daily = todayKey();
+    saveRec(rec);
+    return gr;
+  }
+  return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish,
+           state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9 };
+})();
+
+/* ================= UI ================= */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function show(id){ ["homeScreen","nightScreen","endScreen"].forEach(function(x){ el(x).classList.toggle("hidden", x !== id); }); }
+  function renderRec(){
+    var r = ON.rec();
+    el("recordsText").textContent = r.nights ?
+      ("Nights played: " + r.nights + " · Best night: $" + (r.best || 0) + " · Kingpin nights: " + (r.kingpins || 0) +
+       (r.lastGrade ? " · Last night: " + r.lastGrade + " ($" + r.lastCash + ")" : "") +
+       (r.daily === ON.today() ? " · Tonight's night: played ✔" : " · Tonight's night: not played yet")) :
+      "No nights yet. Your first one is waiting.";
+  }
+  var cur = null;
+  function stats(){
+    var S = ON.state();
+    el("stCash").textContent = S.cash; el("stStash").textContent = S.stash; el("stHeat").textContent = S.heat;
+    el("stCard").textContent = "Card " + Math.min(S.idx + 1, 10) + "/10";
+    el("heatFill").style.width = S.heat + "%";
+  }
+  function deal(){
+    cur = ON.draw(); var S = ON.state(); stats();
+    el("cImg").src = cur.img; el("cTitle").textContent = cur.title; el("cText").textContent = cur.text;
+    el("cResult").style.display = "none"; el("nextBtn").classList.add("hidden");
+    var box = el("cChoices"); box.innerHTML = "";
+    cur.choices.forEach(function(ch, i){
+      var b = document.createElement("button");
+      b.innerHTML = ch.t + '<span class="sub">' + ch.s + "</span>";
+      if (ch.req){ if (ch.req.stash && S.stash < ch.req.stash) { b.disabled = true; b.innerHTML += '<span class="sub">needs ' + ch.req.stash + " bags</span>"; }
+                   if (ch.req.cash && S.cash < ch.req.cash) { b.disabled = true; b.innerHTML += '<span class="sub">needs $' + ch.req.cash + "</span>"; } }
+      b.onclick = function(){
+        var note = ON.choose(cur, i); stats();
+        box.innerHTML = ""; var r = el("cResult"); r.style.display = "block"; r.textContent = note;
+        var S2 = ON.state();
+        if (S2.busted) r.textContent += " 🔥 HEAT 100: THE RAID. Stash seized, $30 fine. The night is over.";
+        var nb = el("nextBtn"); nb.classList.remove("hidden");
+        nb.textContent = S2.over ? "SEE HOW THE NIGHT ENDS →" : "NEXT CARD →";
+        el("playCard").classList.remove("flash"); void el("playCard").offsetWidth; el("playCard").classList.add("flash");
+      };
+      box.appendChild(b);
+    });
+  }
+  function endNight(){
+    var S = ON.state(); var gr = ON.finish();
+    el("endKind").textContent = S.mode === "daily" ? "TONIGHT'S NIGHT · " + ON.today() : "A FREE NIGHT";
+    el("endGrade").textContent = gr.g; el("endLine").textContent = gr.line;
+    el("endTally").textContent = "Finished with $" + S.cash + " (started with $20) · Biggest single score: $" + S.best +
+      " · Cards survived: " + S.idx + "/10" + (S.flags.debt ? " · Sable was paid her $20" : "") +
+      ". Your run: " + S.log.join(" → ");
+    el("shareMsg").textContent = "";
+    show("endScreen");
+  }
+  el("nextBtn").onclick = function(){ if (ON.state().over) endNight(); else deal(); };
+  el("dailyBtn").onclick = function(){ ON.start("daily"); show("nightScreen"); deal(); };
+  el("freeBtn").onclick = function(){ ON.start("free"); show("nightScreen"); deal(); };
+  el("againBtn").onclick = function(){ ON.start(ON.state().mode); show("nightScreen"); deal(); };
+  el("homeBtn").onclick = function(){ renderRec(); show("homeScreen"); };
+  el("shareBtn").onclick = function(){
+    var S = ON.state(); var r = ON.rec();
+    var txt = "🌙 ONE NIGHT · " + (S.mode === "daily" ? "Tonight's night" : "A free night") + ": I ended " + r.lastGrade +
+      " with $" + S.cash + " (started with $20). Biggest score $" + S.best + ". Play your night: https://dogparkgames.github.io/one-night/";
+    function done(){ el("shareMsg").textContent = "Night Card copied. Paste it anywhere."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
+    else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); done(); }
+  };
+  renderRec();
+})();
+</script>
+</body>
+</html>
