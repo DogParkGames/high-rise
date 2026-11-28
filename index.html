@@ -52,6 +52,8 @@
   .gimg{width:46px; height:46px; object-fit:cover; border-radius:8px; border:2px solid var(--line); vertical-align:middle;}
   .gimg.sm{width:28px; height:28px; border-radius:6px;}
   #gateModal{position:fixed; inset:0; background:rgba(8,10,14,.94); z-index:60; overflow-y:auto; padding:18px 12px;}
+  #hud{position:sticky; top:0; z-index:45; background:var(--bg); padding:8px 0 6px;}
+  #feedCard{margin-top:8px; padding:10px 12px; font-size:14px; line-height:1.5;}
   .flash{animation:fl .5s;}
   @keyframes fl{0%{background:#33507e;}100%{background:var(--panel);}}
   a{color:var(--amber);}
@@ -75,8 +77,12 @@
   <h1>ONE NIGHT</h1>
   <p class="tag">You start a bum under the bridge with nothing. Work the jobs. Build the empire.</p>
   <div class="welcome hidden" id="welcomeBox"><b>New here?</b> The Block runs like the old mafia games: work jobs for cash and XP, master them tier by tier, buy properties that pay you every hour, fight today's rivals, and gear up at Sable's. Start in JOBS.</div>
+  <div id="hud">
   <div class="card" id="dashCard">
     <div id="dashBox"></div>
+  </div>
+  <div class="card" id="feedCard">
+    <div id="feedBox"></div>
   </div>
   <div class="tabbar">
     <button class="tabbtn tabon" id="tabBtnJobs">💼 JOBS</button>
@@ -84,6 +90,7 @@
     <button class="tabbtn" id="tabBtnFight">🥊 FIGHT</button>
     <button class="tabbtn" id="tabBtnStores">🛒 STORES</button>
     <button class="tabbtn" id="tabBtnBag">🎒 BAG</button>
+  </div>
   </div>
   <div id="tabJobs" class="tabpanel">
   <div class="card">
@@ -1064,7 +1071,16 @@ var ON = (function(){
     if (r.nights) parts.push("Old-style nights: " + r.nights + " played, best $" + (r.best || 0));
     el("recordsText").textContent = parts.length ? parts.join(" · ") : "No work yet. The job board is waiting in JOBS.";
   }
-  var bannerMsg = ""; var propMsg = ""; var fightMsg = ""; var bossMsg = "";
+  var bannerMsg = ""; var propMsg = ""; var fightMsg = ""; var bossMsg = ""; var lastFeed = {};
+  var feedMem = null;
+  function feedLoad(){ if (feedMem) return feedMem; try { feedMem = JSON.parse(localStorage.getItem("onFeedV1") || "[]"); } catch(e){ feedMem = []; } return feedMem; }
+  function pushFeed(msg){ var f = feedLoad(); f.unshift({ t: Date.now(), m: String(msg) }); if (f.length > 12) f.length = 12; try { localStorage.setItem("onFeedV1", JSON.stringify(f)); } catch(e){} }
+  function renderFeed(){
+    var box = el("feedBox"); if (!box) return;
+    var f = feedLoad();
+    if (!f.length){ box.innerHTML = '<span class="muted">📡 THE BLOCK, LIVE · quiet right now. Work a job and watch it land here.</span>'; return; }
+    box.innerHTML = '<span class="muted">📡 THE BLOCK, LIVE</span><br>' + f.slice(0, 6).map(function(x){ var d = new Date(x.t); return '<span class="muted">' + d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2) + "</span> " + x.m; }).join("<br>");
+  }
   function renderDash(){
     var box = el("dashBox"); if (!box) return;
     var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
@@ -1245,6 +1261,8 @@ var ON = (function(){
     el("sableBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCode(inp ? inp.value : ""); renderChar(); }; });
     el("storeBox").querySelectorAll("[data-supply]").forEach(function(b){ b.onclick = function(){ storeMsg = ON.buySupply(b.getAttribute("data-supply")); renderChar(); }; });
     renderBag(); renderDash(); renderJobs(); renderProps(); renderFight(); renderBosses(); renderRec();
+    [["b", bannerMsg], ["g", gearMsg], ["s", storeMsg], ["p", propMsg], ["f", fightMsg], ["o", bossMsg]].forEach(function(pair){ if (pair[1] && pair[1] !== lastFeed[pair[0]]) pushFeed(pair[1]); lastFeed[pair[0]] = pair[1] || ""; });
+    renderFeed();
   }
   function renderBag(){
     var box = el("bagBox"); if (!box || !box.querySelectorAll) return;
@@ -1273,6 +1291,7 @@ var ON = (function(){
   }
   ["Jobs","Empire","Fight","Stores","Bag"].forEach(function(t){ var b = el("tabBtn" + t); if (b) b.onclick = function(){ showTab(t); }; });
   renderChar();
+  if (typeof setInterval === "function"){ var hudTick = setInterval(function(){ try { renderDash(); } catch(e){} }, 5000); if (hudTick && hudTick.unref) hudTick.unref(); }
 
   /* ===== the Brain: board, membership, the Word ===== */
   var BT_API = "https://script.google.com/macros/s/AKfycbwQN7EAQoiCExPAEl8yVv0FuHxrNy3WgqotlQjEkBVS-RnbySo81NPyt00ZGlqK9cZ3/exec";
