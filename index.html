@@ -52,7 +52,7 @@
 <div id="homeScreen">
   <img class="hero" src="hero.jpg" alt="The Block at night">
   <h1>ONE NIGHT</h1>
-  <p class="tag">Start with $20 and a bag. Work the Block. Build your character. Come up.</p>
+  <p class="tag">You start a bum under the bridge with $20 and a bag. Build the empire.</p>
   <div class="card">
     <h2>HOW A NIGHT WORKS</h2>
     <p class="muted">Every night is a shift on the Block. Jobs come up one at a time: a buyer,
@@ -62,7 +62,7 @@
     goes into your <b>Bank</b>. XP builds your character: level up, raise your HUSTLE, NERVE
     and CONNECT, buy gear, and the big jobs unlock: the Bulk Buyer takes HUSTLE 4, the Whale
     takes HUSTLE 6. Do a job three times and you start mastering it, and mastery pays.
-    A night takes about two minutes. Your character is forever.</p>
+    And it is a story: you start a bum under the Toll bridge, and every choice either builds with people or builds over them. The Block remembers which. A night takes about two minutes. Your character, and your path, are forever.</p>
   </div>
   <button class="goldbtn" id="dailyBtn">🌙 PLAY TONIGHT'S NIGHT</button>
   <button class="bigbtn" id="freeBtn">🎲 PLAY A FREE NIGHT</button>
@@ -171,9 +171,9 @@ var ON = (function(){
     { id:"rosa-truck", img:"ing-honeysap.jpg", title:"Rosa's Truck",
       text:"Rosa is slammed and her window hand just quit. She looks at you like you are a answer to a prayer.",
       choices:[
-        { t:"Work her window", s:"+$30 · heat -4 · honest money", d:{c:30,h:-4}, note:"Apron on, head down. Rosa pays cash and the Block sees you working, not dealing." },
-        { t:"Work her crowd instead", s:"+$45 · stash -3 · heat +10", req:{stash:3}, d:{c:45,s:-3,h:10}, flag:"rosaStiff", note:"Her whole line buys. Rosa sees it. Rosa says nothing. That is worse." },
-        { t:"Slip Rosa a bag for her regulars", s:"stash -1 · heat -8 · she remembers kindness", req:{stash:1}, d:{s:-1,h:-8}, flag:"rosaFriend", next:"rosa-dinner", note:"One bag, gifted where it counts. Rosa's memory is a savings account." } ] },
+        { t:"Work her window", s:"+$30 · heat -4 · honest money", d:{c:30,h:-4}, arc:"ally", note:"Apron on, head down. Rosa pays cash and the Block sees you working, not dealing." },
+        { t:"Work her crowd instead", s:"+$45 · stash -3 · heat +10", req:{stash:3}, d:{c:45,s:-3,h:10}, flag:"rosaStiff", arc:"ruthless", note:"Her whole line buys. Rosa sees it. Rosa says nothing. That is worse." },
+        { t:"Slip Rosa a bag for her regulars", s:"stash -1 · heat -8 · she remembers kindness", req:{stash:1}, d:{s:-1,h:-8}, flag:"rosaFriend", next:"rosa-dinner", arc:"ally", note:"One bag, gifted where it counts. Rosa's memory is a savings account." } ] },
     { id:"lou-coin", img:"eff-spark.jpg", title:"Old Lou's Coin",
       text:"Old Lou has been on this corner longer than the corner. He holds up a coin. \"Ten dollars. Double or nothing. One flip.\"",
       choices:[
@@ -183,7 +183,7 @@ var ON = (function(){
     { id:"lookout", img:"ing-lantern.jpg", title:"The Lookout",
       text:"A kid on a bike, maybe twelve, maybe forty in kid years. \"I see everything on this block. Eight bucks and I see it for you.\"",
       choices:[
-        { t:"Hire the lookout", s:"-$8 · heat gains cut all night", req:{cash:8}, d:{c:-8}, flag:"lookout", note:"He vanishes. Twice tonight a whistle will save your skin: every heat gain drops by 3." },
+        { t:"Hire the lookout", s:"-$8 · heat gains cut all night", req:{cash:8}, d:{c:-8}, flag:"lookout", arc:"ally", note:"He vanishes. Twice tonight a whistle will save your skin: every heat gain drops by 3." },
         { t:"Save the money", s:"heat +4 · you feel watched", d:{h:4}, note:"He rides off slow. Somewhere out there, somebody is looking at this corner." } ] },
     { id:"warden-patrol", img:"eff-static.jpg", title:"Warden Patrol", when:function(st){ return st.heat >= 35; },
       text:"Boots on wet pavement, radios crackling. The Wardens are walking the Block tonight and your name has a smell.",
@@ -217,26 +217,26 @@ var ON = (function(){
     { id:"desperate-one", img:"eff-void.jpg", title:"The Desperate One",
       text:"Hands shaking, eyes everywhere but on you. He will pay double for two bags and he will not say why. Men like this bring weather.",
       choices:[
-        { t:"Sell him 2, double price", s:"+$40 · stash -2 · heat +12 · risk: he is trouble", req:{stash:2}, risk:{p:0.25, good:{c:40,s:-2,h:12}, bad:{c:40,s:-2,h:27},
+        { t:"Sell him 2, double price", s:"+$40 · stash -2 · heat +12 · risk: he is trouble", req:{stash:2}, arc:"ruthless", risk:{p:0.25, good:{c:40,s:-2,h:12}, bad:{c:40,s:-2,h:27},
             gn:"He pays, he runs, the night swallows him. Whatever that was, it is not yours anymore.",
             bn:"He pays, he runs, and two sets of eyes you did not see follow him past your corner. Heat pours in."} },
         { t:"Turn him away", s:"heat -2 · not your problem", d:{h:-2}, note:"He begs once, then goes. Your corner stays clean." } ] },
     { id:"roses-favor", img:"ing-duskberry.jpg", title:"Mama Rose's Favor",
       text:"Mama Rose needs a package carried three blocks and she only trusts blood or fools. Tonight, you qualify as one of them.",
       choices:[
-        { t:"Run her errand", s:"heat -10 · her blessing: next sale +$10", d:{h:-10}, flag:"favor", flag2:"roseKin", note:"Three quiet blocks. Rose's blessing rides with you: your next earning sale pays $10 more." },
+        { t:"Run her errand", s:"heat -10 · her blessing: next sale +$10", d:{h:-10}, flag:"favor", flag2:"roseKin", arc:"ally", note:"Three quiet blocks. Rose's blessing rides with you: your next earning sale pays $10 more." },
         { t:"Not tonight, Rose", s:"nothing changes", d:{}, note:"She nods like she expected it. That nod costs more than the errand would have." } ] },
     { id:"rival-corner", img:"ing-peppercress.jpg", title:"The Rival",
       text:"Somebody new is working your corner's far end at two dollars under you, and the block is drifting his way.",
       choices:[
         { t:"Match his price, sell 3", s:"+$27 · stash -3 · heat +4", req:{stash:3}, d:{c:27,s:-3,h:4}, note:"Thinner money, but the corner remembers whose it is." },
         { t:"Move corners, sell 1 quiet", s:"+$12 · stash -1 · heat -8", req:{stash:1}, d:{c:12,s:-1,h:-8}, note:"New shadows, cooler air. One sale, no audience." },
-        { t:"Team up, split the block", s:"+$18 · stash -2 · heat -4 · his runners boost your next sale", req:{stash:2}, d:{c:18,s:-2,h:-4}, flag:"partner", next:"rival-crew", note:"Two corners, one block, no war. His runners talk you up all night: your next sale pays $6 more." } ] },
+        { t:"Team up, split the block", s:"+$18 · stash -2 · heat -4 · his runners boost your next sale", req:{stash:2}, d:{c:18,s:-2,h:-4}, flag:"partner", next:"rival-crew", arc:"ally", note:"Two corners, one block, no war. His runners talk you up all night: your next sale pays $6 more." } ] },
     { id:"dropped-pouch", img:"ing-ghostroot.jpg", title:"A Dropped Pouch",
       text:"Under the bench, half in a puddle: a pouch with three bags in it. Somebody's whole night, dropped. Nobody saw it fall. Nobody but you.",
       choices:[
-        { t:"Keep it", s:"stash +3 · heat +5", d:{s:3,h:5}, note:"Three bags richer. Somewhere on this block, somebody is having the worst night of their life." },
-        { t:"Turn it in at the truck", s:"+$5 tip · heat -8 · the block notices kindness", d:{c:5,h:-8}, note:"Rosa puts the word out. The block's memory is long, and tonight it owes you." } ] },
+        { t:"Keep it", s:"stash +3 · heat +5", d:{s:3,h:5}, arc:"ruthless", note:"Three bags richer. Somewhere on this block, somebody is having the worst night of their life." },
+        { t:"Turn it in at the truck", s:"+$5 tip · heat -8 · the block notices kindness", d:{c:5,h:-8}, arc:"ally", note:"Rosa puts the word out. The block's memory is long, and tonight it owes you." } ] },
     { id:"big-talker", img:"ing-sunquartz.jpg", title:"The Big Talker", when:function(st){ return st.stash >= 4; },
       text:"Gold chain, loud laugh, louder promises. He wants everything you are holding and he wants the whole block to watch him buy it.",
       choices:[
@@ -281,14 +281,14 @@ var ON = (function(){
       text:"He sells what he hears and hears everything. Tonight he is buying, selling, and watching you decide which side of the counter you are on.",
       choices:[
         { t:"Buy tonight's patrol map", s:"-$15 · Warden gambles run safer", req:{cash:15}, d:{c:-15}, flag:"map", note:"Every patrol route, timed to the minute. The Wardens are a schedule now, not a surprise." },
-        { t:"Sell him a rumor", s:"+$12 · heat +6 · rumors travel", d:{c:12,h:6}, note:"He pays for a story about a corner that is not yours. It will grow legs by morning." },
+        { t:"Sell him a rumor", s:"+$12 · heat +6 · rumors travel", d:{c:12,h:6}, arc:"ruthless", note:"He pays for a story about a corner that is not yours. It will grow legs by morning." },
         { t:"Trade rumor for rumor", s:"heat -6 · sharp: your next risk turns lucky", d:{h:-6}, flag:"sharp", note:"You give him fog and he gives you the shape of the night. Your next gamble will land on its feet." } ] },
     { id:"church-steps", img:"eff-calm.jpg", title:"The Church Steps",
       text:"The old church keeps its steps lit all night for whoever needs them. Half the Block has sat here. Tonight the collection plate is out for the pantry.",
       choices:[
         { t:"Sit with the night crowd", s:"heat -10 · nobody bothers the steps", d:{h:-10}, note:"An hour among the quiet ones. Even the Wardens lower their eyes passing the steps." },
-        { t:"Leave a bag for the pantry", s:"stash -1 · heat -6 · luck remembers", req:{stash:1}, d:{s:-1,h:-6}, flag:"sharp", note:"The pantry feeds the Block. Somewhere, luck writes your name down in a careful hand." },
-        { t:"Lift the collection plate", s:"+$22 · heat +15 · an older kind of heat", d:{c:22,h:15}, note:"Twenty-two dollars, and a heat that feels different. Older. The Block notices everything, even this." } ] }
+        { t:"Leave a bag for the pantry", s:"stash -1 · heat -6 · luck remembers", req:{stash:1}, d:{s:-1,h:-6}, flag:"sharp", arc:"ally", note:"The pantry feeds the Block. Somewhere, luck writes your name down in a careful hand." },
+        { t:"Lift the collection plate", s:"+$22 · heat +15 · an older kind of heat", d:{c:22,h:15}, arc:"ruthless", note:"Twenty-two dollars, and a heat that feels different. Older. The Block notices everything, even this." } ] }
   ];
   /* Queue-only cards: they arrive because of a choice, never from the deck. */
   var EXTRA = [
@@ -296,12 +296,12 @@ var ON = (function(){
       text:"Your new partner throws a rooftop party and the whole crew is buying. He introduces you like family, which on the Block is a contract.",
       choices:[
         { t:"Work the party", s:"+$56 · stash -4 · heat +8", req:{stash:4}, d:{c:56,s:-4,h:8}, note:"The crew buys like it is a sport. Your partner takes no cut. Family pricing." },
-        { t:"Recruit a runner of your own", s:"heat -4 · heat gains drop by 1 more all night", d:{h:-4}, flag:"crew2", note:"A kid with fast feet joins your corner. From here on, the night runs one degree cooler." },
+        { t:"Recruit a runner of your own", s:"heat -4 · heat gains drop by 1 more all night", d:{h:-4}, flag:"crew2", arc:"ally", note:"A kid with fast feet joins your corner. From here on, the night runs one degree cooler." },
         { t:"Just eat and be seen", s:"heat -8 · alliances are armor", d:{h:-8}, note:"You eat, you laugh, you are photographed by memory. Nobody moves on family." } ] },
     { id:"rosa-dinner", img:"ing-duskberry.jpg", title:"Rosa's Table",
       text:"Rosa closes the truck early and cooks for six. You are one of the six. Nobody at this table talks business until the plates are cleared.",
       choices:[
-        { t:"Eat, rest, be family", s:"heat -18 · a full plate and a cool night", d:{h:-18}, note:"Soup, bread, and stories older than the Block. The night outside can wait its turn." },
+        { t:"Eat, rest, be family", s:"heat -18 · a full plate and a cool night", d:{h:-18}, arc:"ally", note:"Soup, bread, and stories older than the Block. The night outside can wait its turn." },
         { t:"Her brother needs a driver", s:"+$40 · heat +6 · family business", d:{c:40,h:6}, flag:"roseKin", note:"One quiet drive across town. Her brother pays cash and calls you family at the door." } ] }
   ];
   var BY_ID = {};
@@ -339,13 +339,28 @@ var ON = (function(){
   };
   var LEVELS = [0, 50, 120, 220, 350, 520, 750, 1050, 1450, 2000];
   function levelOf(xp){ var l = 1; for (var i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i]) l = i + 1; return l; }
-  function rankOf(lvl){ return lvl <= 2 ? "Corner Kid" : lvl <= 4 ? "Runner" : lvl <= 6 ? "Dealer" : lvl <= 8 ? "Shot Caller" : "Block Legend"; }
+  function rankOf(lvl){ return lvl <= 2 ? "Bum" : lvl <= 4 ? "Hustler" : lvl <= 6 ? "Corner Holder" : lvl <= 8 ? "Shot Caller" : "Empire Builder"; }
+  var CHAPTERS = [
+    { at:1, title:"The Bridge", text:"You sleep under the Toll bridge with a cart, a bag, and a name nobody uses. The Block owes you nothing. Tonight, that starts changing." },
+    { at:3, title:"First Real Money", text:"You have a corner people recognize and gear that is actually yours. Rosa saves you the good plate. The climb is real now." },
+    { at:5, title:"Your Corner", text:"Runners nod when you pass. Sable quotes you the second price, the one for people who matter. Half the Block works your hours." },
+    { at:7, title:"The Word", text:"Your name settles arguments you are not even in. Crews ask before they move. The empire is not a place anymore. It is you." },
+    { at:9, title:"The Empire", text:"From a cart under the bridge to the name over the whole Block. What you built runs whether you sleep or not. The only question left is what kind of empire it is." }
+  ];
+  function chapterOf(lvl){ var ch = CHAPTERS[0]; for (var i = 0; i < CHAPTERS.length; i++) if (lvl >= CHAPTERS[i].at) ch = CHAPTERS[i]; return ch; }
+  function pathOf(c){
+    var a = (c.arc && c.arc.ally) || 0, r = (c.arc && c.arc.ruthless) || 0;
+    if (a === 0 && r === 0) return "Unwritten. The Block is still deciding what you are.";
+    if (a > r) return "The Hand Up. You build with people, and people remember.";
+    if (r > a) return "The Boot. You build over people, and people remember that too.";
+    return "Both Sides. The Block cannot decide about you, and that is its own kind of power.";
+  }
   function loadChar(){
     var r = loadRec(), c = r.char || {};
     c.xp = c.xp || 0; c.points = c.points || 0; c.bank = c.bank || 0;
     c.stats = c.stats || {}; c.stats.hustle = c.stats.hustle || 1; c.stats.nerve = c.stats.nerve || 1; c.stats.connect = c.stats.connect || 1;
     c.owned = c.owned || []; c.equipped = c.equipped || {}; c.mastery = c.mastery || {};
-    c.items = c.items || []; c.nextUid = c.nextUid || 1;
+    c.items = c.items || []; c.nextUid = c.nextUid || 1; c.arc = c.arc || { ally:0, ruthless:0 };
     if (c.owned.length){
       var eqMap = {};
       c.owned.forEach(function(id){ var g = gearById(id); if (!g) return; var inst = catalogInstance(g, c); c.items.push(inst); if (c.equipped[g.slot] === id) eqMap[g.slot] = inst.uid; });
@@ -558,7 +573,7 @@ var ON = (function(){
     if (res.gain > S.best) S.best = res.gain;
     var chosenEV = (evs[ci] == null ? 0 : evs[ci]);
     S.luck += (valueOf(S) - vBefore) - chosenEV;
-    S.report.push({ id: card.id, title: card.title, chose: ch.t, best: (bestI >= 0 ? card.choices[bestI].t : ch.t),
+    S.report.push({ id: card.id, arc: ch.arc || null, title: card.title, chose: ch.t, best: (bestI >= 0 ? card.choices[bestI].t : ch.t),
                     ev: chosenEV, bestEv: (bestI >= 0 ? bestEV : chosenEV), wasBest: bestI === ci });
     S.log.push(card.title + ": " + ch.t);
     S.idx += 1;
@@ -609,12 +624,15 @@ var ON = (function(){
     var lvlAfter = levelOf(c.xp);
     if (lvlAfter > lvlBefore) c.points += 2 * (lvlAfter - lvlBefore);
     S.report.forEach(function(r){ if (r.id && r.id !== "last-call") c.mastery[r.id] = (c.mastery[r.id] || 0) + 1; });
+    var arcT = { ally:0, ruthless:0 };
+    S.report.forEach(function(r){ if (r.arc === "ally") arcT.ally++; if (r.arc === "ruthless") arcT.ruthless++; });
+    c.arc.ally += arcT.ally; c.arc.ruthless += arcT.ruthless;
     var lootNames = [];
     S.loot.forEach(function(it){ it.uid = "i" + (c.nextUid++); c.items.push(it); lootNames.push(it.rarity + " " + it.name); });
     rec.char = c;
     saveRec(rec);
     gr.xpGain = S.xpGain; gr.levelUps = lvlAfter - lvlBefore; gr.level = lvlAfter; gr.rank = rankOf(lvlAfter);
-    gr.bank = c.bank; gr.lootNames = lootNames; gr.points = c.points;
+    gr.bank = c.bank; gr.lootNames = lootNames; gr.points = c.points; gr.arcTonight = arcT; gr.path = pathOf(c);
     return gr;
   }
   function allocate(stat){
@@ -634,6 +652,27 @@ var ON = (function(){
     var c = loadChar(), it = itemByUid(c, uid); if (!it) return false;
     c.equipped[it.slot] = uid; saveChar(c); return true;
   }
+  var CRATE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  function validCrateCode(code){
+    var raw = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (raw.indexOf("CRATE") === 0) raw = raw.slice(5);
+    if (raw.length !== 6) return false;
+    var sum = 0;
+    for (var i = 0; i < 5; i++){ var ix = CRATE_ALPHABET.indexOf(raw[i]); if (ix < 0) return false; sum += ix; }
+    return CRATE_ALPHABET[(sum * 197 + 7) % 31] === raw[5];
+  }
+  function redeemCrate(code){
+    var raw = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (raw.indexOf("CRATE") === 0) raw = raw.slice(5);
+    var norm = "CRATE-" + raw;
+    if (!validCrateCode(code)) return "That code does not check out. Codes look like CRATE-XXXXXX.";
+    var c = loadChar(); c.usedCrates = c.usedCrates || [];
+    if (c.usedCrates.indexOf(norm) >= 0) return "That code was already redeemed on this device.";
+    c.usedCrates.push(norm);
+    var it = rollLoot(Math.random, true); it.uid = "i" + (c.nextUid++); c.items.push(it);
+    saveChar(c);
+    return "PREMIUM CRATE OPENED: " + it.rarity + " " + it.name + " (ATK " + it.atk + " · DEF " + it.def + "). It is in your bag.";
+  }
   function buyCrate(){
     var c = loadChar();
     var price = c.crateDeal ? 40 : 75;
@@ -647,6 +686,7 @@ var ON = (function(){
            char:loadChar, effStats:effStats, levelOf:levelOf, rankOf:rankOf, GEAR:GEAR, JOBS:JOBS, LEVELS:LEVELS,
            reqMet:reqMet, reqText:reqText, allocate:allocate, buy:buy, equip:equip, gearById:gearById, starsOf:starsOf,
            buyCrate:buyCrate, rollLoot:rollLoot, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
+           validCrateCode:validCrateCode, redeemCrate:redeemCrate, chapterOf:chapterOf, pathOf:pathOf,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
            bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
@@ -718,7 +758,8 @@ var ON = (function(){
       " · Cards survived: " + S.idx + "/10" + (S.flags.debt ? " · Sable was paid her $26" : "") +
       ". Your run: " + S.log.join(" → ");
     el("endChar").textContent = "+" + gr.xpGain + " XP" + (gr.levelUps ? " · LEVEL UP: you are now level " + gr.level + ", " + gr.rank + ", with stat points waiting on your character card." : "") +
-      (gr.lootNames && gr.lootNames.length ? " · Loot dropped: " + gr.lootNames.join(", ") + "." : "") + " · Bank: $" + gr.bank + ".";
+      (gr.lootNames && gr.lootNames.length ? " · Loot dropped: " + gr.lootNames.join(", ") + "." : "") + " · Bank: $" + gr.bank + "." +
+      ((gr.arcTonight && (gr.arcTonight.ally || gr.arcTonight.ruthless)) ? " Tonight's path: " + gr.arcTonight.ally + " with people, " + gr.arcTonight.ruthless + " over people. Your path so far: " + gr.path : "");
     el("shareMsg").textContent = "";
     var rp = ON.report();
     el("endReport").innerHTML = "Decision score: <b>" + rp.score + "% · " + rp.title + "</b><br>" +
@@ -756,6 +797,9 @@ var ON = (function(){
       (next ? " · next level at " + next + " XP" : " · max level") + "<br>" +
       "BANK: <b>$" + c.bank + "</b> · Stat points to spend: <b>" + c.points + "</b><br>" +
       "LOADOUT POWER: <b>ATK " + (eff.atk || 0) + " · DEF " + (eff.def || 0) + "</b> <span class=\"muted\">(every 3 ATK feeds HUSTLE, every 3 DEF feeds NERVE)</span><br><br>";
+    var chap = ON.chapterOf(lvl);
+    h += "YOUR STORY · Chapter: <b>" + chap.title + "</b><br><span class=\"muted\">" + chap.text + "</span><br>" +
+      "YOUR PATH: <b>" + ON.pathOf(c) + "</b> <span class=\"muted\">(with people: " + ((c.arc && c.arc.ally) || 0) + " · over people: " + ((c.arc && c.arc.ruthless) || 0) + ")</span><br><br>";
     [["hustle","HUSTLE","every sale pays +$1 per 2"],["nerve","NERVE","heat gains shrink, risks run steadier"],["connect","CONNECT","Sable charges you less"]].forEach(function(row){
       var base = c.stats[row[0]], bonus = eff[row[0]] - base;
       h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
@@ -770,7 +814,13 @@ var ON = (function(){
     var spare = (c.items || []).filter(function(it){ return c.equipped[it.slot] !== it.uid; });
     if (spare.length) g += "<br>IN YOUR BAG:<br>" + spare.map(function(it){ return itemLine(it) + ' <button data-equip="' + it.uid + '">EQUIP</button>'; }).join("<br>") + "<br>";
     g += "<br>SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
-      ' <button data-crate="1">OPEN A CRATE</button><br>';
+      ' <button data-crate="1">OPEN A CRATE</button><br>' +
+      '<span class="muted">Bank crate odds: Common 50% · Uncommon 28% · Rare 14% · Epic 6% · Legendary 2%.</span><br>' +
+      "<br>PREMIUM CRATE: $3 buys a crate code with better odds, emailed to you. " +
+      '<a href="https://buy.stripe.com/8x25kE880545cW6bVbbQY0c" target="_blank">BUY A CRATE CODE</a><br>' +
+      '<span class="muted">Premium odds: Common 25% · Uncommon 30% · Rare 25% · Epic 13% · Legendary 7%.</span><br>' +
+      '<input id="crateCode" type="text" placeholder="CRATE-XXXXXX" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#141c2c; color:var(--ink); font-size:16px; margin-top:8px;">' +
+      '<button data-redeem="1" style="margin-top:8px;">REDEEM A CRATE CODE</button><br>';
     g += "<br>THE SHOP (fixed gear, paid from your Bank):<br>";
     ON.GEAR.forEach(function(it){
       if ((c.items || []).some(function(x){ return x.name === it.name; })) return;
@@ -782,6 +832,7 @@ var ON = (function(){
     el("gearBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
     el("gearBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
     el("gearBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
+    el("gearBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCrate(inp ? inp.value : ""); renderChar(); }; });
   }
   renderChar();
 
