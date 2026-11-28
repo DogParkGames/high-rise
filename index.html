@@ -68,6 +68,25 @@
     <h2>YOUR NIGHTS</h2>
     <p class="muted" id="recordsText">No nights yet. Your first one is waiting.</p>
   </div>
+  <div class="card" id="boardCard">
+    <h2>🏆 THE BOARD: TONIGHT'S NIGHTS</h2>
+    <p class="muted" id="boardText">Reading the board...</p>
+    <button id="boardBtn" style="margin-top:10px;">↻ REFRESH THE BOARD</button>
+  </div>
+  <div class="card">
+    <h2>📖 THE WORD OF THE WEEK</h2>
+    <p class="muted">Every week the blog tells a story from the Block, and hidden in it is one word.
+    Find it, enter it here, and every night you play this week starts blessed: <b>$35 and 6 bags</b>
+    instead of $20 and 5. <a href="https://breakthrough-lab.blogspot.com/" target="_blank">Read this week's story</a>.</p>
+    <p class="muted" id="wordStatus" style="margin-top:8px;"></p>
+    <input id="wordInput" type="text" placeholder="Enter the word" autocomplete="off"
+      style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:8px;">
+    <button class="bigbtn" id="wordBtn">REDEEM THE WORD</button>
+  </div>
+  <div class="card" id="memberCard">
+    <h2>🎟️ YOUR @NAME ON THE BLOCK</h2>
+    <div id="memberBox"></div>
+  </div>
   <div class="card">
     <h2>MORE NIGHTS ARE COMING</h2>
     <p class="muted">Themed night packs are on the way: Rooftop Nights, Rainy Season,
@@ -108,6 +127,8 @@
     <h2>THE TALLY</h2>
     <p class="muted" id="endTally"></p>
   </div>
+  <button class="goldbtn" id="postBoardBtn" style="display:none;">📋 POST MY NIGHT TO THE BOARD</button>
+  <p class="muted center" id="postMsg"></p>
   <button class="goldbtn" id="shareBtn">📤 SHARE MY NIGHT CARD</button>
   <button class="bigbtn" id="againBtn">🌙 PLAY ANOTHER NIGHT</button>
   <button id="homeBtn">Back to the corner</button>
@@ -222,6 +243,10 @@ var ON = (function(){
   function saveRec(r){ mem.rec = r; try { if (store) store.setItem("onSaveV1", JSON.stringify(r)); } catch(e){} }
 
   var S = null;
+  var blessed = false;
+  var WORDS = ["VELVET", "STATIC", "HUM", "LEDGER", "BLOOM", "TOLL", "EMBER", "GILT", "MOTH", "COIN", "IVY", "SMOKE"];
+  function weekStamp(){ return Math.floor(Date.now() / 604800000); }
+  function weekWord(){ return WORDS[weekStamp() % WORDS.length]; }
   function todayKey(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
 
   function startNight(mode, rng){
@@ -229,7 +254,7 @@ var ON = (function(){
     var rand = rng || mulberry(seed);
     var deck = POOL.slice();
     for (var i = deck.length - 1; i > 0; i--){ var j = Math.floor(rand() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-    S = { mode:mode, rng:rand, cash:20, stash:5, heat:10, idx:0, deck:deck, used:{},
+    S = { mode:mode, rng:rand, cash:(blessed ? 35 : 20), stash:(blessed ? 6 : 5), heat:10, idx:0, deck:deck, used:{},
           flags:{}, busted:false, over:false, best:0, log:[] };
     return S;
   }
@@ -297,7 +322,8 @@ var ON = (function(){
     return gr;
   }
   return { start:startNight, draw:drawNext, choose:choose, grade:grade, finish:finish,
-           state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9 };
+           state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
+           bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
 })();
 
 /* ================= UI ================= */
@@ -365,6 +391,103 @@ var ON = (function(){
     else { var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch(e){} document.body.removeChild(ta); done(); }
   };
   renderRec();
+
+  /* ===== the Brain: board, membership, the Word ===== */
+  var BT_API = "https://script.google.com/macros/s/AKfycbwQN7EAQoiCExPAEl8yVv0FuHxrNy3WgqotlQjEkBVS-RnbySo81NPyt00ZGlqK9cZ3/exec";
+  function uiRec(){ try { return JSON.parse(localStorage.getItem("onSaveV1") || "{}") || {}; } catch(e){ return {}; } }
+  function uiSave(r){ try { localStorage.setItem("onSaveV1", JSON.stringify(r)); } catch(e){} }
+  function brainPost(payload){
+    return fetch(BT_API, { method:"POST", body: JSON.stringify(payload) }).then(function(r){ return r.json(); });
+  }
+  function member(){
+    var r = uiRec();
+    if (r.member && r.member.username && r.member.token) return r.member;
+    try {
+      var bt = JSON.parse(localStorage.getItem("btSaveV2") || "{}");
+      if (bt && bt.member && bt.member.username && bt.member.token){
+        r.member = { username: bt.member.username, token: bt.member.token }; uiSave(r); return r.member;
+      }
+    } catch(e){}
+    return null;
+  }
+  function renderMember(){
+    var m = member(), box = el("memberBox");
+    if (m){ box.innerHTML = '<p class="muted">You are <b>@' + m.username + '</b>, a verified name on the Block. ' +
+      'Your finished nights can go straight onto the Board.</p>'; return; }
+    box.innerHTML =
+      '<p class="muted">Claim your @name once and your nights post to the Board under it. ' +
+      'The same name works in BREAKTHROUGH: one stamp for the whole Block. We email you a code; no password, ever.</p>' +
+      '<input id="mName" type="text" placeholder="Your @name (3 to 16 letters, numbers, _)" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:10px;">' +
+      '<input id="mEmail" type="email" placeholder="Your email (for the code)" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:8px;">' +
+      '<button class="bigbtn" id="mSend">EMAIL ME THE CODE</button>' +
+      '<input id="mCode" type="text" placeholder="The 6 digit code from the email" autocomplete="off" style="width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#171126; color:var(--ink); font-size:16px; margin-top:8px;">' +
+      '<button class="bigbtn" id="mVerify">VERIFY AND CLAIM MY NAME</button>' +
+      '<p class="muted" id="mMsg" style="margin-top:8px;"></p>';
+    el("mSend").onclick = function(){
+      var name = el("mName").value.trim(), email = el("mEmail").value.trim();
+      el("mMsg").textContent = "Sending...";
+      brainPost({ action:"register", username:name, email:email }).then(function(res){
+        el("mMsg").textContent = res.ok ? "Code sent. Check your email, then enter it below. It lives for 30 minutes." : ("Hmm: " + (res.why || "try again"));
+      }).catch(function(){ el("mMsg").textContent = "The Brain did not answer. Try again in a moment."; });
+    };
+    el("mVerify").onclick = function(){
+      var name = el("mName").value.trim(), code = el("mCode").value.trim();
+      el("mMsg").textContent = "Checking...";
+      brainPost({ action:"verify", username:name, code:code }).then(function(res){
+        if (res.ok && res.token){ var r = uiRec(); r.member = { username:name, token:res.token }; uiSave(r);
+          el("mMsg").textContent = "You are @" + name + " now. Welcome to the Board."; renderMember(); renderBoard(); }
+        else el("mMsg").textContent = "Hmm: " + (res.why || "that code did not take");
+      }).catch(function(){ el("mMsg").textContent = "The Brain did not answer. Try again in a moment."; });
+    };
+  }
+  function renderBoard(){
+    var bt = el("boardText"); if (!bt) return;
+    fetch(BT_API + "?nights=1&today=" + encodeURIComponent(ON.today())).then(function(r){ return r.json(); }).then(function(res){
+      if (!res.ok){ bt.textContent = "The board is quiet tonight."; return; }
+      var lines = [];
+      if (res.board && res.board.length){
+        lines.push("TONIGHT:");
+        res.board.forEach(function(x, i){ lines.push((i + 1) + ". @" + x.username + " · " + x.grade + " · $" + x.cash); });
+      } else lines.push("No member has posted tonight's night yet. The top spot is empty and it has your name's shape.");
+      if (res.wall && res.wall.length) lines.push("KINGPIN WALL: " + res.wall.map(function(w){ return "@" + w.username + " ×" + w.kingpins; }).join(" · "));
+      if (res.recent && res.recent.length) lines.push("LATEST: " + res.recent.slice(0, 3).map(function(x){ return "@" + x.username + " " + x.grade + " $" + x.cash; }).join(" · "));
+      bt.innerHTML = lines.join("<br>");
+    }).catch(function(){ bt.textContent = "The board is out of reach right now. The night is not."; });
+  }
+  el("boardBtn").onclick = renderBoard;
+  function renderWord(){
+    var r = uiRec(), st = el("wordStatus");
+    if (r.wordWeek === ON.weekStamp()){ st.innerHTML = "⭐ <b>Blessed this week.</b> Your nights start with $35 and 6 bags."; }
+    else st.textContent = "Not redeemed yet this week. The word is in this week's story on the blog.";
+  }
+  el("wordBtn").onclick = function(){
+    var w = el("wordInput").value.trim().toUpperCase();
+    if (w === ON.weekWord()){ var r = uiRec(); r.wordWeek = ON.weekStamp(); uiSave(r); renderWord();
+      el("wordStatus").innerHTML = "⭐ <b>That is the word.</b> Blessed all week: $35 and 6 bags to start every night."; }
+    else el("wordStatus").textContent = "Not this week's word. It is hiding in the story, in plain sight.";
+  };
+  el("postBoardBtn").onclick = function(){
+    var m = member(); if (!m) return;
+    var S = ON.state(), r = ON.rec();
+    el("postMsg").textContent = "Posting...";
+    brainPost({ action:"postNight", username:m.username, token:m.token,
+      night:{ mode:S.mode, date:ON.today(), cash:S.cash, grade:r.lastGrade, best:S.best } }).then(function(res){
+      el("postMsg").textContent = res.ok ? "Posted. The Board knows your night, @" + m.username + "." : ("Hmm: " + (res.why || "could not post"));
+      if (res.ok) renderBoard();
+    }).catch(function(){ el("postMsg").textContent = "The Brain did not answer. Your night is still saved on this device."; });
+  };
+  var _endNight = endNight;
+  endNight = function(){
+    _endNight();
+    var m = member();
+    el("postBoardBtn").style.display = m ? "block" : "none";
+    el("postMsg").textContent = m ? "" : "Claim your @name on the home screen and your nights can join the Board.";
+  };
+  ["dailyBtn","freeBtn"].forEach(function(id){
+    var b = el(id), old = b.onclick;
+    b.onclick = function(){ ON.bless(uiRec().wordWeek === ON.weekStamp()); old(); };
+  });
+  renderMember(); renderBoard(); renderWord();
 })();
 </script>
 </body>
