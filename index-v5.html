@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OUTLAW THUG CODES: Learn the Code. Live the Code. Teach the Code.</title>
+<meta name="description" content="Outlaw Thug Codes: a teaching game built on the Code of THUG LIFE. Learn the 26 rules from Tupac and Mutulu, live them on the Block, then teach them.">
+<meta property="og:title" content="OUTLAW THUG CODES">
+<meta property="og:description" content="Learn the Code. Live the Code. Teach the Code. A teaching game after the Code of THUG LIFE (1992).">
+<meta property="og:image" content="hero.jpg">
+<style>
+  :root{
+    --bg:#0c0f16; --bg2:#11151f; --panel:#161b28; --panel2:#1d2436;
+    --ink:#ece5d3; --dim:#9aa3b5; --gold:#d4af37; --gold2:#f2c14e; --goldim:#8a6d1f;
+    --red:#e0655a; --line:#3a3320; --line2:#4a3f22;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--ink); font-family:Georgia,'Times New Roman',serif;}
+  body{max-width:560px; margin:0 auto; padding:0 14px 92px;}
+  .banner{margin:12px 0 0; text-align:center; font-size:12px; letter-spacing:2.5px; color:var(--gold2);
+    border-top:1px solid var(--line2); border-bottom:1px solid var(--line2); padding:8px 4px;}
+  h1{font-size:40px; letter-spacing:2px; text-align:center; margin:16px 0 2px; color:var(--gold);
+    text-shadow:0 2px 14px rgba(212,175,55,.25); line-height:1.08;}
+  .tag{text-align:center; color:var(--dim); font-style:italic; margin-bottom:14px; font-size:15px;}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2)); border:1px solid var(--line2); border-radius:6px;
+    padding:16px; margin:14px 0; box-shadow:inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--line);}
+  .card h2{font-size:14px; letter-spacing:2.5px; color:var(--gold); margin-bottom:10px;
+    border-bottom:1px solid var(--line); padding-bottom:7px; text-align:center;}
+  .card h3{font-size:19px; color:var(--gold2); margin-bottom:6px;}
+  button{font-family:inherit; cursor:pointer; border-radius:6px; border:1px solid var(--line2);
+    background:var(--panel2); color:var(--ink); padding:14px 16px; font-size:16px; width:100%; text-align:left; margin:5px 0;}
+  button:hover{border-color:var(--gold);}
+  button:disabled{opacity:.38; cursor:not-allowed;}
+  button .sub{display:block; font-size:13px; color:var(--dim); margin-top:3px;}
+  .goldbtn{background:linear-gradient(180deg,var(--gold2),var(--gold)); border-color:var(--goldim); color:#191204;
+    text-align:center; font-size:18px; font-weight:700; letter-spacing:1.5px;}
+  .goldbtn:hover{border-color:#fff2c4;}
+  .minibtn{width:auto; padding:8px 14px; font-size:14px; margin:2px 0;}
+  .muted{color:var(--dim); font-size:14px; line-height:1.55;}
+  .center{text-align:center;}
+  .hidden{display:none;}
+  .scene{font-size:17px; line-height:1.55; margin-bottom:12px;}
+  .teach{background:#12100a; border:1px solid var(--goldim); border-radius:6px; padding:13px 14px; line-height:1.55; margin:12px 0; display:none;}
+  .teach .tt{color:var(--gold2); letter-spacing:2px; font-size:12px; display:block; margin-bottom:6px;}
+  .roots{color:var(--dim); font-size:13.5px; line-height:1.5; margin-top:8px; font-style:italic;}
+  .result{border:1px dashed var(--goldim); border-radius:6px; padding:12px; line-height:1.5; margin:12px 0; display:none; background:#141a29;}
+  .meter{height:10px; background:#232838; border:1px solid var(--line); border-radius:5px; overflow:hidden; margin:6px 0 4px;}
+  .meterfill{height:100%; background:linear-gradient(90deg,var(--goldim),var(--gold2)); transition:width .4s;}
+  .statgrid{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+  .stat{flex:1; min-width:96px; background:#10141f; border:1px solid var(--line); border-radius:6px; padding:9px 10px; text-align:center;}
+  .stat b{display:block; font-size:20px; color:var(--gold2);}
+  .stat span{font-size:11px; letter-spacing:1.5px; color:var(--dim);}
+  .teachers{display:flex; gap:10px;}
+  .tcard{flex:1; border:1px solid var(--line2); border-radius:6px; padding:20px 10px 14px; text-align:center;
+    background:radial-gradient(ellipse at 50% 0%, #232c47 0%, var(--panel) 70%); cursor:pointer;}
+  .tcard.sel{border-color:var(--gold); box-shadow:0 0 0 1px var(--gold), 0 0 18px rgba(212,175,55,.25);}
+  .tcard .face{font-size:44px; display:block; margin-bottom:8px;}
+  .tcard b{color:var(--gold2); letter-spacing:1px; font-size:16px; display:block;}
+  .tcard i{color:var(--dim); font-size:13px;}
+  .bookrow{border:1px solid var(--line); border-radius:6px; padding:12px; margin:9px 0; background:#12151f;}
+  .bookrow h3{margin-bottom:2px;}
+  .lessonbtn{display:flex; justify-content:space-between; align-items:center;}
+  .lessonbtn .st{font-size:13px; color:var(--gold2); letter-spacing:1px;}
+  .done{color:var(--gold2);}
+  #gateModal{position:fixed; inset:0; background:rgba(5,6,10,.95); z-index:80; overflow-y:auto; padding:18px 12px;}
+  #gateModal .card{max-width:520px; margin:0 auto;}
+  input.gin{width:100%; padding:12px; border-radius:6px; border:1px solid var(--line2); background:#0e1220; color:var(--ink); font-size:16px; margin-top:8px; font-family:inherit;}
+  #navbar{position:fixed; left:0; right:0; bottom:0; z-index:70; background:#0a0d14; border-top:1px solid var(--line2);}
+  #navbar .inner{max-width:560px; margin:0 auto; display:flex;}
+  .navbtn{flex:1; background:none; border:none; border-radius:0; color:var(--dim); text-align:center; padding:9px 2px 7px; margin:0; font-size:11px; letter-spacing:1.5px;}
+  .navbtn .ic{display:block; font-size:20px; margin-bottom:2px;}
+  .navbtn.navon{color:var(--gold2);}
+  .stamp{border:3px solid var(--gold); border-radius:6px; padding:16px; text-align:center; transform:rotate(-1.5deg); margin:14px 0; color:var(--gold2);}
+  .credit{font-size:12.5px; color:var(--dim); line-height:1.6; text-align:center; margin:18px 0 4px;}
+  a{color:var(--gold2);}
+</style>
+</head>
+<body>
+
+<div id="gateModal" class="hidden">
+  <div class="card">
+    <h2>THE GATE</h2>
+    <p class="muted">"Sit down. This Block is a school now, and nobody learns here without a name I can trust. The Code is taught here, the way it was written: by Tupac, by Mutulu, and by the ones who live it. Claim your @name once and your lessons, your Word and your Board standing follow it on any device. We email you a code. No password, ever."</p>
+    <div id="gateBox"></div>
+    <p class="muted" style="margin-top:8px;">Trouble with the code? strongmindgrow@gmail.com</p>
+  </div>
+</div>
+
+<div class="banner">TONIGHT ON THE BLOCK: THE WORD SPREADS</div>
+<h1>OUTLAW<br>THUG CODES</h1>
+<p class="tag">Learn the Code. Live the Code. Teach the Code.</p>
+
+<div id="screenHome">
+  <div class="card">
+    <h2>SELECT YOUR TEACHER</h2>
+    <div class="teachers" id="teacherRow"></div>
+    <p class="muted" id="teacherNote" style="margin-top:10px;"></p>
+  </div>
+  <div class="card">
+    <h2>TONIGHT'S LESSON</h2>
+    <div id="tonightBox"></div>
+  </div>
+  <div class="card">
+    <h2>YOUR STANDING</h2>
+    <div id="standBox"></div>
+  </div>
+</div>
+
+<div id="screenLearn" class="hidden">
+  <div class="card">
+    <h2>📖 THE FIVE BOOKS</h2>
+    <p class="muted">Twenty six rules, five books. Master every lesson in a book, then face its Sit-Down. Pass all five and the Block lets you teach.</p>
+    <div id="booksBox"></div>
+  </div>
+  <div class="card hidden" id="lessonCard">
+    <h2 id="lessonHead">LESSON</h2>
+    <div id="lessonBox"></div>
+  </div>
+</div>
+
+<div id="screenWord" class="hidden">
+  <div class="card">
+    <h2>🗣️ YOUR WORD</h2>
+    <div id="wordBox"></div>
+  </div>
+  <div class="card">
+    <h2>THE CREED</h2>
+    <p class="scene">THUG LIFE: The Hate U Give Little Infants Fucks Everybody. The Code was written in 1992 to put order to the violence: protect the people who are not in the game, keep your word, settle it with a diplomat, and know the three doors every new jack walks toward.</p>
+    <p class="roots">"I didn't create T.H.U.G. L.I.F.E., I diagnosed it." The rules in this game are paraphrased and taught as principles, never pasted whole. The full text, published by the family of Mutulu Shakur, is linked on the blog's Archives page.</p>
+  </div>
+</div>
+
+<div id="screenBoard" class="hidden">
+  <div class="card">
+    <h2>🏆 THE BOARD</h2>
+    <div id="boardText" class="muted">Loading the Board...</div>
+    <button class="goldbtn" id="boardBtn" style="margin-top:10px;">↻ REFRESH THE BOARD</button>
+  </div>
+  <div class="card">
+    <h2>POST YOUR STANDING</h2>
+    <div id="memberBox"></div>
+    <button class="goldbtn hidden" id="postBoardBtn">📣 POST MY STANDING</button>
+    <p class="muted" id="postMsg" style="margin-top:8px;"></p>
+  </div>
+</div>
+
+<div id="screenMe" class="hidden">
+  <div class="card">
+    <h2>👤 YOUR CARD</h2>
+    <div id="meBox"></div>
+  </div>
+  <div class="card">
+    <h2>SWITCH TEACHER</h2>
+    <p class="muted">You may switch between books. Both roads teach the same 26 rules; mastery is walking both.</p>
+    <div class="teachers" id="teacherRow2" style="margin-top:10px;"></div>
+  </div>
+  <div class="card">
+    <h2>START FRESH</h2>
+    <p class="muted">Wipe this device's progress and begin again as a new jack. Your @name stays yours.</p>
+    <button id="resetBtn">🔄 START FRESH (RESET MY PROGRESS)</button>
+  </div>
+</div>
+
+<p class="credit">After the Code of THUG LIFE (1992), by Tupac Shakur, Mutulu Shakur and the OGs, published by the family of Mutulu Shakur. The History, the Bio and the Archives live on the blog: one-night-block.blogspot.com</p>
+
+<div id="navbar"><div class="inner">
+  <button class="navbtn navon" data-nav="Home"><span class="ic">🏠</span>LEARN</button>
+  <button class="navbtn" data-nav="Word"><span class="ic">🗣️</span>WORD</button>
+  <button class="navbtn" data-nav="Learn"><span class="ic">📖</span>BOOKS</button>
+  <button class="navbtn" data-nav="Board"><span class="ic">🏆</span>BOARD</button>
+  <button class="navbtn" data-nav="Me"><span class="ic">👤</span>ME</button>
+</div></div>
+
+<script>
+"use strict";
+/* OUTLAW THUG CODES v5 engine: learn the Code, live the Code, teach the Code.
+   The 26 rules are paraphrased into lessons; the Code text is never pasted whole. */
+var TC = (function(){
+  var BOOKS = [
+    { id:"fate",  name:"Book One: THE FATE",  sub:"What every new jack must know first" },
+    { id:"crew",  name:"Book Two: THE CREW",  sub:"Word, bond, and the rat law" },
+    { id:"people",name:"Book Three: THE PEOPLE", sub:"Who is protected, always" },
+    { id:"street",name:"Book Four: THE STREET", sub:"Turf, targets, and neutral ground" },
+    { id:"word",  name:"Book Five: THE WORD", sub:"Respect, the last teaching" }
+  ];
+  /* c: index of the correct choice. choices are shuffled at play time. */
+  var L = [
+   /* ---- Book One: THE FATE ---- */
+   { b:0, r:1, t:"The Three Fates",
+     s:"A new jack comes to the corner shining, asking what the game pays. The old head does not talk money. He talks doors. What must the new jack know before anything else?",
+     ch:["The money always comes if you are bold enough","Rich, jail, or dead: those are the three doors, and how he moves picks which one","Nobody who is careful ever gets caught"], c:1,
+     teach:"Rule One opens the Code. Every new jack to the game must know his three endings up front: he is going to get rich, he is going to jail, or he is going to die. The Code exists so a man walks with his eyes open.",
+     roots:"The Code was adopted in 1992 at a Watts truce gathering, written to put order to street violence." },
+   { b:0, r:24, t:"For Everyone",
+     s:"A young one whispers that the Code is leaders' business, not his. The teacher stops the whole class. What does she tell him?",
+     ch:["She agrees: the Code is above his station","She tells him the Code is for everyone on the Block, new jack to OG","She tells him to learn it when he is older"], c:1,
+     teach:"Know the Code; it is for everyone. It is not a secret kept by leaders. A code only the top knows cannot hold a block together.",
+     roots:"That is Rule 24, placed near the end on purpose: the whole Code folds back into everybody's hands." },
+   { b:0, r:25, t:"Be Down With It",
+     s:"Two men wear the same colors. One keeps the Code when the Block is watching. The other keeps it at 3 a.m. when nobody is. Which one is real?",
+     ch:["The one the Block sees","Both; image is what counts","The one who keeps it when nobody is watching"], c:2,
+     teach:"Be a real one: be down with the Code of the Thug Life. Carrying it only for show is not carrying it. The Code is who you are when there is no audience.",
+     roots:"Rule 25 is the Code's mirror test, one line long and hard to fake." },
+   { b:0, r:26, t:"At All Times",
+     s:"Late night. A strange car circles the block twice, slow. Your people are laughing, heads down in their phones. What does the last rule of the Code tell you?",
+     ch:["Protect yourself at all times: eyes up, circle tight, no panic","Ignore it; worrying is weakness","Chase the car and show them the Block is hard"], c:0,
+     teach:"Protect yourself at all times. That is the Code's final rule, and it never clocks out. Awareness is not fear; it is how you and yours get home.",
+     roots:"Rule 26 closes the Code the way a guard closes a gate: last, and on purpose." },
+   /* ---- Book Two: THE CREW ---- */
+   { b:1, r:2, t:"Word Is Bond",
+     s:"Payday. The crew leader counts the money twice and it comes up short: his cut or the crew's pay, not both. The crew watches his hands. What does the Code demand?",
+     ch:["He pays himself first; leaders eat first","He pays the crew what he promised, in full; his word is his bond and his cut waits","He promises double next week and hopes they forget"], c:1,
+     teach:"A crew leader is responsible for the payment commitments he makes to his crew. Your word must be your bond. A leader who feeds himself first has already spent his crew's trust.",
+     roots:"Rule 2 is the Code's payroll law. Mutulu taught political education the same way: the one who leads carries the obligation." },
+   { b:1, r:3, t:"Every Crew's Rat",
+     s:"A rat from a rival crew slides up to you with information to sell about his own people. Buying it costs little and could win you a corner. What does the Code say?",
+     ch:["Buy it; his crew is not your problem","One crew's rat is every crew's rat: a rat is a disease, and you do not bring disease home","Buy it, but pay him in front of his own crew"], c:1,
+     teach:"One crew's rat is every crew's rat. Rats are like a disease: sooner or later everyone gets it, and the Code says the disease does not get shelter anywhere, not even with rivals.",
+     roots:"Rule 3 made the anti-rat law universal, so no crew could profit from another crew's sickness." },
+   { b:1, r:4, t:"The Diplomat",
+     s:"Two crews claim the same corner and the talk is getting loud. Guns are a sentence away. Before anyone moves, what should the crews have already done?",
+     ch:["Chosen the best shooter to speak for them","Selected a diplomat, and worked ways to settle disputes; in unity there is strength","Agreed that the loudest crew keeps the corner"], c:1,
+     teach:"Crew leaders and their people should select a diplomat and work out ways to settle disputes. In unity there is strength. The sit-down is not softness; it is the Code's machinery for survival.",
+     roots:"Rule 4 is why the 1992 truce could hold at all: somebody's job was talking before anybody's job was shooting." },
+   { b:1, r:9, t:"Not Having It",
+     s:"An old friend shrugs: 'Everybody talks now. Since Nicky Barnes, ratting is just part of the game.' The class waits for your answer.",
+     ch:["He is right; times changed","Ratting got accepted by some, and we are not having it; that road stays closed","Only leaders get to decide who talks"], c:1,
+     teach:"The Code names it plainly: since the rat Nicky Barnes opened his mouth, ratting became accepted by some. We are not having it. A poison does not become food because people got used to it.",
+     roots:"Nicky Barnes, the Harlem dealer turned informant, is the Code's named warning, Rule 9." },
+   { b:1, r:10, t:"Outta Here",
+     s:"It is proven, not rumored: one of your own has been talking to the boys in blue. The crew looks to you. What happens?",
+     ch:["He gets one warning and a second chance","Snitches are outta here: cut clean, no scenes, no return","He pays a fine and stays"], c:1,
+     teach:"Snitches are outta here. The Code does not haggle with it. The cut is clean and final, because one talking mouth can bury a whole crew.",
+     roots:"Rule 10 is the shortest law in the crew book, and the one with no appeals court." },
+   /* ---- Book Three: THE PEOPLE ---- */
+   { b:2, r:6, t:"Not to Children",
+     s:"You watch a slinger size up a kid, maybe twelve, walking home with a backpack. Your move, by the Code?",
+     ch:["Mind your business; his corner, his rules","Step in: slinging to children is against the Code, and the Block backs the one who stops it","Offer the kid a warning and keep walking"], c:1,
+     teach:"Slinging to children is against the Code. No corner, no debt, no beef outranks it. The child walking home is the whole reason the Code was written.",
+     roots:"THUG LIFE itself is the argument: The Hate U Give Little Infants Fucks Everybody." },
+   { b:2, r:7, t:"Children Don't Carry",
+     s:"A crew short on hands wants a young kid to hold a package and run it two blocks. 'He is fast, and nobody searches a kid.' What does the Code say?",
+     ch:["Fine, if the kid volunteers","Never: having children slinging is against the Code; children are not tools of the game","Fine, if his mother says yes"], c:1,
+     teach:"Having children slinging is against the Code, the same as selling to them. Using a child as a shield for the game spends the one thing the Code exists to protect.",
+     roots:"Rules 6 and 7 stand back to back: do not sell to the young, and do not use the young." },
+   { b:2, r:8, t:"Not at School",
+     s:"The best corner on the east side, money-wise, is across from the schoolyard. A crew wants to set up there at dismissal time. Your call?",
+     ch:["Take it; money does not care about addresses","No slinging in schools or at their gates; move the work, the corner is not worth it","Take it, but only after the bell"], c:1,
+     teach:"No slinging in schools. The Code draws the line at the schoolhouse door and holds it at any price. Some corners are closed, permanently.",
+     roots:"Rule 8 pairs with the Panthers' own practice: they ran breakfast programs at schools, feeding children, never hunting them." },
+   { b:2, r:12, t:"Protect the Mothers",
+     s:"A sister, clearly pregnant, comes looking to buy. The slinger looks at you: her money is green like anyone's. What does the Code say?",
+     ch:["Sell; her body, her choice, her money","Refuse: slinging to a pregnant sister harms the baby coming, and the Code calls that what it is","Sell her half, as a compromise"], c:1,
+     teach:"No slinging to pregnant sisters. The Code is blunt about why: that is harm to a child who cannot refuse it. The sale is refused, every time.",
+     roots:"Rule 12 is the Code at its most protective, and it names the unborn as part of the people." },
+   { b:2, r:14, t:"Civilians Are Spared",
+     s:"A dispute turns hot on a busy sidewalk: grandmothers with groceries, kids on bikes, a bus stop full of squares. What does the Code command?",
+     ch:["Finish it fast, before the police come","Civilians are not a target and must be spared: cool it or move it, the people are not the game","Warn them once, then proceed"], c:1,
+     teach:"Civilians are not a target and should be spared. The everyday people of the Block are the nation the Code defends. A fight that endangers them is already lost, whoever wins it.",
+     roots:"Rule 14 is the Code's law of war, and it protects exactly the people with no part in the fight." },
+   { b:2, r:15, t:"What Is Not Forgiven",
+     s:"A child is hurt in a street incident, caught in something that was never about him. His mother stands in the doorway. What does the Code say about harm to children?",
+     ch:["It is tragic, but the streets forgive accidents","Harm to children will not be forgiven; the one who did it answers for it, and the Block does not forget","It depends who the child belongs to"], c:1,
+     teach:"Harm to children will not be forgiven. That is Rule 15, and it is written without exceptions, negotiations, or statute of limitations. It is the Code's hardest line.",
+     roots:"Three of the Code's rules guard children directly. The acronym begins with little infants for a reason." },
+   /* ---- Book Four: THE STREET ---- */
+   { b:3, r:5, t:"Not in Our Hood",
+     s:"Easy money rolls past your own stoop: an unlocked car, a stranger's, nobody around. Your own hood, your own street. The Code?",
+     ch:["Take it; opportunity is opportunity","Car jacking in our hood is against the Code; we do not prey where we live","Take it, but only from outsiders"], c:1,
+     teach:"Car jacking in our hood is against the Code. A block that eats its own cannot be defended, fed, or trusted. The work, whatever it is, never turns inward.",
+     roots:"Rule 5 is the Code's first turf law: home is not a hunting ground." },
+   { b:3, r:11, t:"We Run the Safety",
+     s:"Squares on the block, the everyday working people, are scared to walk to the store after dark. A young one says safety is the police's job. The old head shakes his head. Why?",
+     ch:["The boys in blue run the block's safety, not us","We run it: control the hood and make it safe for the squares, or the Block is not ours at all","Safety is every man for himself"], c:1,
+     teach:"The boys in blue do not run this; we do. Control the hood and make it safe for squares. A crew that cannot keep its own grandmothers safe has no claim on the corner.",
+     roots:"Rule 11 echoes the Panthers' patrols: the community's safety was the community's own work." },
+   { b:3, r:13, t:"Know Your Target",
+     s:"A rumor runs hot: a name, a street, a supposed enemy who wronged the crew. Everyone is ready to move tonight. The Code says first?",
+     ch:["Move fast, before he hears it","Know your target: check who the real enemy is before any move is made","Send the youngest to test him"], c:1,
+     teach:"Know your target; know who the real enemy is. Rumor is the cheapest weapon ever aimed at a crew. The Code makes verification a duty, not a delay.",
+     roots:"Rule 13 is the Code's intelligence law, and it has saved more lives than any weapon in it." },
+   { b:3, r:16, t:"Check the Home",
+     s:"A move is planned against a man's house, and his family is known to live there: his mother, his kids. The planner says the address is confirmed. What does the Code require?",
+     ch:["Proceed; the address is the whole job","Attacking a home where family is known to reside must be altered or checked; the family changes everything","Proceed, but knock first"], c:1,
+     teach:"An attack on a home where a family is known to reside must be altered or checked. Homes hold the protected people. The Code does not let a feud walk through a family's front door unexamined.",
+     roots:"Rule 16 follows Rule 13 in the Code: first know the target, then check what the target's home holds." },
+   { b:3, r:21, t:"Handled Professionally",
+     s:"Two crews dispute a business area inside the community, money territory, and both are posturing on the block in front of everybody. The Code's way?",
+     ch:["Settle it right there; the Block should see who is strong","Military disputes over business areas are handled professionally, and not on the block","Let the squares vote on it"], c:1,
+     teach:"Business disputes within the community are handled professionally and not on the block. The Block is where the people live, not where business wars are staged.",
+     roots:"Rule 21 keeps the community's daily life out of the line of fire, the same spirit as the neutral ground rules." },
+   { b:3, r:22, t:"Not at the Party",
+     s:"The party is packed, the music is up, and your rival walks in with his people. Old beef, close quarters, everybody watching. The Code?",
+     ch:["No shooting at parties; the beef waits outside, or dies at the door","Settle it in the kitchen, quietly","First one to the door wins the night"], c:0,
+     teach:"No shooting at parties. Joy is one of the few things the Block owns outright, and the Code guards it. A party is not a battlefield, whatever walked in.",
+     roots:"Rule 22 stands guard over celebration itself." },
+   { b:3, r:23, t:"Neutral Ground",
+     s:"Concert night. Both crews are in the crowd, colors visible, history heavy. A young one asks if the truce covers a concert, or only parties.",
+     ch:["Concerts are fair game; only houses are neutral","Concerts and parties are neutral territories: no shooting, the peace holds on that ground","It depends on who bought tickets first"], c:1,
+     teach:"Concerts and parties are neutral territories. No shooting. The Code builds ground where rivals can stand in the same crowd as people, and that ground is sacred to the truce.",
+     roots:"Rules 22 and 23 together made the 1992 truce livable: there had to be places where the war simply did not exist." },
+   /* ---- Book Five: THE WORD ---- */
+   { b:4, r:17, t:"It Stops Here",
+     s:"One of your own goes too far: senseless brutality against someone already beaten, and worse whispered after. He says the streets made him. The Code's answer?",
+     ch:["His business; he answers to himself","Senseless brutality and rape must stop: the Code names it, and his own crew stops him","He pays the family and it is closed"], c:1,
+     teach:"Senseless brutality and rape must stop. Rule 17 carries no rank, no excuse, and no loyalty exception. A crew that will not stop its own has stopped being a crew under the Code.",
+     roots:"The Code was written against the violence of the streets, including the violence done by its own side." },
+   { b:4, r:18, t:"Honor the Elders",
+     s:"A young one curses out an old man on the stoop, slow-moving, in his way. The block hears it. You are the ranking one present. What happens?",
+     ch:["Nothing; old folks must toughen up","You check him on the spot: our old folks must not be abused, and respect is shown in public","You apologize later, privately"], c:1,
+     teach:"Our old folks must not be abused. Elders carried the Block before the young ones had names. Disrespect to them is disrespect to the whole line that made you.",
+     roots:"Rule 18 is the Code's memory law: a people that dishonors its elders forgets itself." },
+   { b:4, r:19, t:"Respect, Both Ways",
+     s:"A sister in the crew is talked down to in front of the whole corner, and a brother gets mocked for refusing dirty work. The teacher asks what single rule covers both. You answer:",
+     ch:["Respect is earned only by rank","Respect our sisters, respect our brothers: the Code sets the floor for how the people are treated","The corner sorts itself out"], c:1,
+     teach:"Respect our Sisters. Respect our Brothers. Rule 19 is the Code's shortest sermon: the people in the Life are owed respect as a starting point, not a prize.",
+     roots:"Placed between the elders and the sisters' rule, Rule 19 is the hinge of the respect book." },
+   { b:4, r:20, t:"As She Respects Herself",
+     s:"A sister in the Life carries herself with pride and demands her due. A young one asks how the Code says she is to be treated. The answer?",
+     ch:["However the crew finds convenient","Sisters in the Life must be respected, as they respect themselves: her standard sets the treatment","She is outside the Code's respect rules"], c:1,
+     teach:"Sisters in the Life must be respected if they respect themselves. The Code meets a woman at the level of her own standard and honors it. Respect given is respect kept.",
+     roots:"Rule 20 closes the respect book, and Rule 24 opens it back up: the Code is for everyone, and now you teach it." }
+  ];
+  var RANK = [
+    { at:0, name:"NEW JACK" }, { at:40, name:"STUDENT" }, { at:120, name:"LISTENER" },
+    { at:220, name:"KEEPER OF THE WORD" }, { at:340, name:"TEACHER" }
+  ];
+  function fresh(){
+    return { teacher:null, word:50, knowledge:0, mastered:{}, firstTry:{}, books:{}, students:0, taught:{}, ended:false };
+  }
+  function lessonsOf(book){ return L.filter(function(x){ return x.b === book; }); }
+  function bookDone(st, book){ return lessonsOf(book).every(function(x){ return st.mastered[x.r]; }); }
+  function allBooksDone(st){ return BOOKS.every(function(b, i){ return !!st.books[i]; }); }
+  function rankOf(st){
+    if (allBooksDone(st) && st.students >= 10) return "OG TEACHER";
+    var n = RANK[0].name;
+    RANK.forEach(function(r){ if (st.knowledge >= r.at) n = r.name; });
+    return n;
+  }
+  function wordBand(w){
+    if (w >= 65) return "TRUE TO THE CODE";
+    if (w >= 35) return "WALKING THE LINE";
+    return "MARKED";
+  }
+  function nextLesson(st){
+    for (var i = 0; i < L.length; i++){ if (!st.mastered[L[i].r]) return L[i]; }
+    return null;
+  }
+  /* Teach-back questions: the student asks what a rule means; pick the true teaching. */
+  function teachQuestion(rule){
+    var les = null;
+    L.forEach(function(x){ if (x.r === rule) les = x; });
+    if (!les) return null;
+    var wrong = [];
+    L.forEach(function(x){ if (x.r !== rule && wrong.length < 2) wrong.push(x.teach.split(".")[0] + "."); });
+    var opts = [{ t: les.teach.split(".")[0] + ".", ok:true }];
+    wrong.forEach(function(w){ opts.push({ t:w, ok:false }); });
+    return { rule: rule, title: les.t, q: "A young one stops you on the Block: 'Old head, what does the Code teach about " + les.t.toLowerCase() + "?' You answer with the true teaching:", opts: opts };
+  }
+  return { BOOKS:BOOKS, L:L, fresh:fresh, lessonsOf:lessonsOf, bookDone:bookDone, allBooksDone:allBooksDone,
+           rankOf:rankOf, wordBand:wordBand, nextLesson:nextLesson, teachQuestion:teachQuestion };
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  function el(id){ return document.getElementById(id); }
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function clamp(n){ return Math.max(0, Math.min(100, n)); }
+
+  /* ===== state ===== */
+  var KEY = "otcTeachV1";
+  function load(){ try { var s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s.word === "number") return s; } catch(e){} return TC.fresh(); }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+  var st = load();
+
+  /* ===== member / Brain (same Brain as the Block board) ===== */
+  var BT_API = "https://script.google.com/macros/s/AKfycbwQN7EAQoiCExPAEl8yVv0FuHxrNy3WgqotlQjEkBVS-RnbySo81NPyt00ZGlqK9cZ3/exec";
+  function uiRec(){ try { return JSON.parse(localStorage.getItem("onSaveV1") || "{}") || {}; } catch(e){ return {}; } }
+  function uiSave(r){ try { localStorage.setItem("onSaveV1", JSON.stringify(r)); } catch(e){} }
+  function brainPost(p){ return fetch(BT_API, { method:"POST", body: JSON.stringify(p) }).then(function(r){ return r.json(); }); }
+  function member(){
+    var r = uiRec();
+    if (r.member && r.member.username && r.member.token) return r.member;
+    try { var bt = JSON.parse(localStorage.getItem("btSaveV2") || "{}");
+      if (bt && bt.member && bt.member.username && bt.member.token){ r.member = { username:bt.member.username, token:bt.member.token }; uiSave(r); return r.member; } } catch(e){}
+    return null;
+  }
+
+  /* ===== teachers ===== */
+  var TEACHERS = {
+    tupac: { face:"🎤", name:"TUPAC SHAKUR", sub:"The Poet",
+      note:"Tupac's road is the Street: his lessons pay in Word. The Block watches how you live it, and your standing rises faster. His bonus: +2 Word on every lesson learned cold." },
+    mutulu: { face:"🩺", name:"DR. MUTULU SHAKUR", sub:"The Teacher",
+      note:"Mutulu's road is the Roots: his lessons pay in Knowledge. The Doctor taught principles and history, and understanding rises faster. His bonus: +4 Knowledge on every lesson learned cold." }
+  };
+  function teacherCards(boxId){
+    var box = el(boxId); if (!box) return;
+    box.innerHTML = Object.keys(TEACHERS).map(function(k){
+      var t = TEACHERS[k];
+      return '<div class="tcard' + (st.teacher === k ? " sel" : "") + '" data-teacher="' + k + '"><span class="face">' + t.face + '</span><b>' + t.name + '</b><i>' + t.sub + '</i></div>';
+    }).join("");
+    box.querySelectorAll("[data-teacher]").forEach(function(d){
+      d.onclick = function(){ st.teacher = d.getAttribute("data-teacher"); save(); renderAll(); };
+    });
+    var n = el("teacherNote"); if (n && boxId === "teacherRow") n.textContent = st.teacher ? TEACHERS[st.teacher].note : "Two teachers, one Code. Tupac carried it to the world; Mutulu taught it as a healer and instructor. Pick who walks you through the books. You can switch between books, and mastery means walking both roads.";
+  }
+
+  /* ===== home ===== */
+  function renderStand(){
+    var mastered = Object.keys(st.mastered).length;
+    var books = Object.keys(st.books).length;
+    el("standBox").innerHTML =
+      '<div class="statgrid">' +
+      '<div class="stat"><b>' + TC.rankOf(st) + '</b><span>RANK</span></div>' +
+      '<div class="stat"><b>' + st.knowledge + '</b><span>KNOWLEDGE</span></div>' +
+      '<div class="stat"><b>' + mastered + '/26</b><span>RULES</span></div>' +
+      '<div class="stat"><b>' + books + '/5</b><span>BOOKS</span></div>' +
+      '<div class="stat"><b>' + st.students + '</b><span>TAUGHT</span></div></div>' +
+      '<p class="muted" style="margin-top:10px;">YOUR WORD: <b style="color:var(--gold2)">' + TC.wordBand(st.word) + '</b> (' + st.word + '/100)</p>' +
+      '<div class="meter"><div class="meterfill" style="width:' + st.word + '%"></div></div>';
+  }
+  function renderTonight(){
+    var box = el("tonightBox");
+    if (!st.teacher){ box.innerHTML = '<p class="muted">Choose your teacher above, and the lessons begin.</p>'; return; }
+    if (TC.rankOf(st) === "OG TEACHER" && st.ended){
+      box.innerHTML = '<div class="stamp">⭐ OG TEACHER ⭐<br><span style="font-size:14px;">All 26 rules mastered. Ten new jacks taught.<br>The Code lives because you carry it.</span></div>'; return;
+    }
+    var nx = TC.nextLesson(st);
+    if (nx){
+      box.innerHTML = '<h3>Rule ' + nx.r + ": " + nx.t + '</h3><p class="muted">' + TC.BOOKS[nx.b].name + '</p>' +
+        '<button class="goldbtn" id="beginBtn" style="margin-top:10px;">BEGIN THE LESSON</button>';
+      el("beginBtn").onclick = function(){ showScreen("Learn"); openLesson(nx.r); };
+      return;
+    }
+    var pendingBook = -1;
+    TC.BOOKS.forEach(function(b, i){ if (!st.books[i] && TC.bookDone(st, i) && pendingBook < 0) pendingBook = i; });
+    if (pendingBook >= 0){
+      box.innerHTML = '<h3>The Sit-Down waits</h3><p class="muted">' + TC.BOOKS[pendingBook].name + ' is learned. Face its Sit-Down in the Books.</p>' +
+        '<button class="goldbtn" id="beginBtn" style="margin-top:10px;">TO THE BOOKS</button>';
+      el("beginBtn").onclick = function(){ showScreen("Learn"); };
+      return;
+    }
+    if (TC.allBooksDone(st)){
+      box.innerHTML = '<h3>Time to teach</h3><p class="muted">Every book is passed. The last road is the first one reversed: teach the Code to new jacks. ' + st.students + ' of 10 taught.</p>' +
+        '<button class="goldbtn" id="beginBtn" style="margin-top:10px;">TEACH ON THE BLOCK</button>';
+      el("beginBtn").onclick = function(){ showScreen("Learn"); var tc = el("teachCard"); if (tc) tc.scrollIntoView(); };
+      return;
+    }
+    box.innerHTML = '<p class="muted">The books are calling. Open them.</p>';
+  }
+
+  /* ===== books and lessons ===== */
+  var cur = null; /* {rule, tries, order:[indices]} */
+  function renderBooks(){
+    var box = el("booksBox");
+    var h = TC.BOOKS.map(function(b, i){
+      var les = TC.lessonsOf(i);
+      var done = les.filter(function(x){ return st.mastered[x.r]; }).length;
+      var rows = les.map(function(x){
+        var m = st.mastered[x.r];
+        return '<button class="lessonbtn" data-lesson="' + x.r + '"><span>Rule ' + x.r + ": " + x.t + '</span><span class="st">' + (m ? "✔ LEARNED" : "OPEN") + '</span></button>';
+      }).join("");
+      var sd = "";
+      if (TC.bookDone(st, i) && !st.books[i]) sd = '<button class="goldbtn" data-sitdown="' + i + '">🪑 FACE THE SIT-DOWN</button>';
+      if (st.books[i]) sd = '<p class="muted done" style="margin-top:6px;">✔ SIT-DOWN PASSED. This book is yours.</p>';
+      return '<div class="bookrow"><h3>' + b.name + '</h3><p class="muted">' + b.sub + " · " + done + "/" + les.length + ' learned</p>' + rows + sd + '</div>';
+    }).join("");
+    if (TC.allBooksDone(st)){
+      h += '<div class="bookrow" id="teachCard"><h3>🎓 TEACH THE CODE</h3><p class="muted">The endgame is the beginning, reversed. New jacks will stop you on the Block and ask what the Code teaches. Answer true and they are taught. Teach 10 and the Block names you OG Teacher. Taught so far: <b>' + st.students + '</b></p>' +
+        '<button class="goldbtn" data-teach="1">TEACH A NEW JACK</button><div id="teachBox"></div></div>';
+    }
+    box.innerHTML = h;
+    box.querySelectorAll("[data-lesson]").forEach(function(b){ b.onclick = function(){ openLesson(parseInt(b.getAttribute("data-lesson"), 10)); }; });
+    box.querySelectorAll("[data-sitdown]").forEach(function(b){ b.onclick = function(){ startSitdown(parseInt(b.getAttribute("data-sitdown"), 10)); }; });
+    var tb = box.querySelector("[data-teach]");
+    if (tb) tb.onclick = startTeach;
+  }
+  function lessonByRule(r){ var f = null; TC.L.forEach(function(x){ if (x.r === r) f = x; }); return f; }
+  function openLesson(rule){
+    var les = lessonByRule(rule); if (!les) return;
+    cur = { rule: rule, tries: 0, order: shuffle([0, 1, 2]) };
+    el("lessonCard").classList.remove("hidden");
+    drawLesson();
+    el("lessonCard").scrollIntoView();
+  }
+  function drawLesson(){
+    var les = lessonByRule(cur.rule);
+    el("lessonHead").textContent = "RULE " + les.r + " · " + TC.BOOKS[les.b].name.split(":")[1].trim();
+    var who = st.teacher === "mutulu" ? "🩺 The Doctor's class is in session." : "🎤 Pac is on the corner. Listen close.";
+    var h = '<p class="muted">' + who + '</p><h3 style="margin-top:8px;">' + les.t + '</h3><p class="scene">' + les.s + '</p>';
+    h += cur.order.map(function(ci){
+      return '<button data-ch="' + ci + '">' + les.ch[ci] + '</button>';
+    }).join("");
+    h += '<div class="result" id="lesResult"></div><div class="teach" id="lesTeach"></div>';
+    el("lessonBox").innerHTML = h;
+    el("lessonBox").querySelectorAll("[data-ch]").forEach(function(b){
+      b.onclick = function(){ answerLesson(les, parseInt(b.getAttribute("data-ch"), 10)); };
+    });
+  }
+  function showTeach(les, res){
+    var t = el("lesTeach"); if (!t) return;
+    t.style.display = "block";
+    t.innerHTML = '<span class="tt">THE TEACHING · RULE ' + les.r + '</span>' + les.teach + '<div class="roots">' + les.roots + '</div>';
+    var r = el("lesResult"); if (r && res){ r.style.display = "block"; r.innerHTML = res; }
+  }
+  function answerLesson(les, ci){
+    if (ci === les.c){
+      var cold = cur.tries === 0;
+      var gain = cold ? (st.teacher === "mutulu" ? 14 : 10) : 6;
+      var wgain = st.teacher === "tupac" ? 6 : 4;
+      st.knowledge += gain; st.word = clamp(st.word + wgain);
+      var wasNew = !st.mastered[les.r];
+      st.mastered[les.r] = true; if (cold) st.firstTry[les.r] = true;
+      save();
+      showTeach(les, "✔ <b>That is the Code.</b> +" + gain + " Knowledge, +" + wgain + " Word." + (wasNew && TC.bookDone(st, les.b) && !st.books[les.b] ? "<br><br><b>That completes " + TC.BOOKS[les.b].name + ".</b> Its Sit-Down waits in the Books." : ""));
+      el("lessonBox").querySelectorAll("[data-ch]").forEach(function(b){ b.disabled = true; });
+      renderStand(); renderTonight(); renderBooks(); renderWord(); renderMe();
+    } else {
+      cur.tries++;
+      st.word = clamp(st.word - 3); save();
+      showTeach(les, "✖ <b>The Block shakes its head.</b> That road costs Word (-3). Read the teaching, then answer again. A wrong answer here is a lesson, not a grave.");
+      renderStand(); renderWord();
+    }
+  }
+  /* ===== sit-down ===== */
+  var sd = null;
+  function startSitdown(book){
+    var les = TC.lessonsOf(book);
+    sd = { book: book, queue: shuffle(les).slice(0, 3), idx: 0, tries: 0 };
+    el("lessonCard").classList.remove("hidden");
+    drawSitdown();
+    el("lessonCard").scrollIntoView();
+  }
+  function drawSitdown(){
+    var les = sd.queue[sd.idx];
+    el("lessonHead").textContent = "THE SIT-DOWN · " + TC.BOOKS[sd.book].name;
+    cur = { rule: les.r, tries: 0, order: shuffle([0, 1, 2]) };
+    var h = '<p class="muted">Question ' + (sd.idx + 1) + ' of 3. Answer all three true and the book is yours. Miss, and the Sit-Down ends: learn more, then return.</p>' +
+      '<h3 style="margin-top:8px;">' + les.t + '</h3><p class="scene">' + les.s + '</p>';
+    h += cur.order.map(function(ci){ return '<button data-sd="' + ci + '">' + les.ch[ci] + '</button>'; }).join("");
+    h += '<div class="result" id="lesResult"></div><div class="teach" id="lesTeach"></div>';
+    el("lessonBox").innerHTML = h;
+    el("lessonBox").querySelectorAll("[data-sd]").forEach(function(b){
+      b.onclick = function(){ answerSitdown(les, parseInt(b.getAttribute("data-sd"), 10)); };
+    });
+  }
+  function answerSitdown(les, ci){
+    if (ci === les.c){
+      sd.idx++;
+      if (sd.idx >= sd.queue.length){
+        st.books[sd.book] = true; st.knowledge += 25; st.word = clamp(st.word + 6); save();
+        showTeach(les, "✔ <b>SIT-DOWN PASSED.</b> " + TC.BOOKS[sd.book].name + " is yours. +25 Knowledge, +6 Word." + (TC.allBooksDone(st) ? "<br><br><b>All five books passed.</b> The Block is ready for you to teach." : ""));
+        el("lessonBox").querySelectorAll("[data-sd]").forEach(function(b){ b.disabled = true; });
+        sd = null;
+      } else {
+        showTeach(les, "✔ True. The table nods. Next question.");
+        el("lessonBox").querySelectorAll("[data-sd]").forEach(function(b){ b.disabled = true; });
+        setTimeout(drawSitdown, 900);
+      }
+    } else {
+      st.word = clamp(st.word - 4); save();
+      showTeach(les, "✖ <b>The Sit-Down ends there.</b> -4 Word. The teaching is below. Learn the book cold and come back to the table.");
+      el("lessonBox").querySelectorAll("[data-sd]").forEach(function(b){ b.disabled = true; });
+      sd = null;
+    }
+    renderStand(); renderTonight(); renderBooks(); renderWord(); renderMe();
+  }
+  /* ===== teach the new jacks ===== */
+  function startTeach(){
+    var box = el("teachBox"); if (!box) return;
+    var untaught = TC.L.filter(function(x){ return !st.taught[x.r]; });
+    var pool = untaught.length ? untaught : TC.L;
+    var les = pool[Math.floor(Math.random() * pool.length)];
+    var q = TC.teachQuestion(les.r);
+    var order = shuffle(q.opts.map(function(o, i){ return i; }));
+    box.innerHTML = '<p class="scene" style="margin-top:12px;">' + q.q + '</p>' +
+      order.map(function(oi){ return '<button data-tq="' + oi + '">' + q.opts[oi].t + '</button>'; }).join("") +
+      '<div class="result" id="tqResult"></div>';
+    box.querySelectorAll("[data-tq]").forEach(function(b){
+      b.onclick = function(){
+        var oi = parseInt(b.getAttribute("data-tq"), 10);
+        var res = el("tqResult"); res.style.display = "block";
+        if (q.opts[oi].ok){
+          st.students++; st.taught[les.r] = true; st.knowledge += 8; st.word = clamp(st.word + 2);
+          if (st.students >= 10) st.ended = true;
+          save();
+          res.innerHTML = "✔ <b>Taught.</b> The young one repeats it back word for word and walks off carrying it. +8 Knowledge. Students taught: " + st.students + (st.ended ? "<br><br><b>⭐ Ten taught. The Block names you OG TEACHER. ⭐</b>" : "");
+          box.querySelectorAll("[data-tq]").forEach(function(x){ x.disabled = true; });
+          renderAll();
+        } else {
+          res.innerHTML = "✖ The young one frowns: 'That does not sound like the Code, old head.' He walks off untaught. The true teaching: <b>" + q.opts.filter(function(o){ return o.ok; })[0].t + "</b> Try the next new jack.";
+          box.querySelectorAll("[data-tq]").forEach(function(x){ x.disabled = true; });
+        }
+      };
+    });
+  }
+  /* ===== word screen ===== */
+  function renderWord(){
+    var box = el("wordBox"); if (!box) return;
+    box.innerHTML =
+      '<p class="scene">Your Word is your standing on the Block: <b style="color:var(--gold2)">' + TC.wordBand(st.word) + '</b>, ' + st.word + ' of 100.</p>' +
+      '<div class="meter"><div class="meterfill" style="width:' + st.word + '%"></div></div>' +
+      '<p class="muted">Right answers raise it. Wrong ones cost it, and the Sit-Down costs more. At 65 and up you are TRUE TO THE CODE. Under 35 the Block marks you, and every lesson is a climb back. Rule One hangs over all of it: rich, jail, or dead, and the Code is how you pick the first door.</p>';
+  }
+  /* ===== me screen ===== */
+  function renderMe(){
+    var box = el("meBox"); if (!box) return;
+    var m = member();
+    var mastered = Object.keys(st.mastered).length;
+    box.innerHTML =
+      '<h3>' + (m ? "@" + m.username : "Unclaimed name") + '</h3>' +
+      '<p class="muted">Rank: <b style="color:var(--gold2)">' + TC.rankOf(st) + '</b> · Teacher: ' + (st.teacher ? TEACHERS[st.teacher].name : "not chosen") + '<br>' +
+      'Knowledge: ' + st.knowledge + ' · Rules learned: ' + mastered + '/26 · Books passed: ' + Object.keys(st.books).length + '/5 · Students taught: ' + st.students + '<br>' +
+      'Word: ' + st.word + ' (' + TC.wordBand(st.word) + ')</p>';
+    teacherCards("teacherRow2");
+  }
+  /* ===== board ===== */
+  function renderMember(){
+    var m = member(), box = el("memberBox");
+    if (m){ box.innerHTML = '<p class="muted">You are <b>@' + m.username + '</b>. Your standing posts to the Board under this name.</p>'; el("postBoardBtn").classList.remove("hidden"); return; }
+    el("postBoardBtn").classList.add("hidden");
+    box.innerHTML = '<p class="muted">Claim your @name once (the Gate does this at the door). Members post their standing to the Board.</p>';
+  }
+  function renderBoard(){
+    var bt = el("boardText"); if (!bt) return;
+    fetch(BT_API + "?nights=1&today=" + encodeURIComponent(new Date().toISOString().slice(0, 10))).then(function(r){ return r.json(); }).then(function(res){
+      if (!res.ok){ bt.textContent = "The board is quiet tonight."; return; }
+      var lines = [];
+      if (res.board && res.board.length){
+        lines.push("TODAY, BY KNOWLEDGE:");
+        res.board.forEach(function(x, i){ lines.push((i + 1) + ". @" + x.username + " · " + x.grade + " · " + x.cash + " knowledge"); });
+      } else lines.push("No member has posted a standing yet. The top spot is empty and it has your name's shape.");
+      if (res.recent && res.recent.length) lines.push("LATEST: " + res.recent.slice(0, 3).map(function(x){ return "@" + x.username + " " + x.grade + " " + x.cash; }).join(" · "));
+      bt.innerHTML = lines.join("<br>");
+    }).catch(function(){ bt.textContent = "The board is out of reach right now. The lessons are not."; });
+  }
+  el("boardBtn").onclick = renderBoard;
+  el("postBoardBtn").onclick = function(){
+    var m = member(); if (!m) return;
+    el("postMsg").textContent = "Posting...";
+    brainPost({ action:"postNight", username:m.username, token:m.token,
+      night:{ mode:"daily", date:new Date().toISOString().slice(0, 10), cash:st.knowledge, grade:TC.rankOf(st), best:st.knowledge } }).then(function(res){
+      el("postMsg").textContent = res.ok ? "Posted. The Board has your standing, @" + m.username + ": " + TC.rankOf(st) + ", " + st.knowledge + " knowledge." : ("Hmm: " + (res.why || "could not post"));
+      if (res.ok) renderBoard();
+    }).catch(function(){ el("postMsg").textContent = "The Brain did not answer. Your progress is saved on this device."; });
+  };
+  /* ===== gate ===== */
+  function renderGate(){
+    var box = el("gateBox"); if (!box) return;
+    if (member()){ el("gateModal").classList.add("hidden"); return; }
+    box.innerHTML =
+      '<input class="gin" id="gName" type="text" placeholder="Your @name (3 to 16 letters, numbers, _)" autocomplete="off">' +
+      '<input class="gin" id="gEmail" type="email" placeholder="Your email (for the code)" autocomplete="off">' +
+      '<button class="goldbtn" id="gSend" style="margin-top:10px;">EMAIL ME THE CODE</button>' +
+      '<input class="gin" id="gCode" type="text" placeholder="The 6 digit code from the email" autocomplete="off">' +
+      '<button class="goldbtn" id="gVerify" style="margin-top:10px;">JOIN THE CLASS</button>' +
+      '<p class="muted" id="gMsg" style="margin-top:8px;"></p>';
+    el("gSend").onclick = function(){
+      var name = el("gName").value.trim(), email = el("gEmail").value.trim();
+      el("gMsg").textContent = "Sending...";
+      brainPost({ action:"register", username:name, email:email }).then(function(res){
+        el("gMsg").textContent = res.ok ? "Code sent. Check your email, then enter it below. It lives for 30 minutes." : ("Hmm: " + (res.why || "try again"));
+      }).catch(function(){ el("gMsg").textContent = "The Brain did not answer. Try again in a moment."; });
+    };
+    el("gVerify").onclick = function(){
+      var name = el("gName").value.trim(), code = el("gCode").value.trim();
+      el("gMsg").textContent = "Checking...";
+      brainPost({ action:"verify", username:name, code:code }).then(function(res){
+        if (res.ok && res.token){ var r = uiRec(); r.member = { username:name, token:res.token }; uiSave(r);
+          el("gateModal").classList.add("hidden"); renderMember(); renderBoard(); renderMe(); }
+        else el("gMsg").textContent = "Hmm: " + (res.why || "that code did not take");
+      }).catch(function(){ el("gMsg").textContent = "The Brain did not answer. Try again in a moment."; });
+    };
+  }
+  function checkGate(){
+    var gm = el("gateModal"); if (!gm) return;
+    if (member()){ gm.classList.add("hidden"); return; }
+    gm.classList.remove("hidden"); renderGate();
+  }
+  /* ===== nav / reset ===== */
+  function showScreen(name){
+    ["Home","Learn","Word","Board","Me"].forEach(function(s){
+      el("screen" + s).classList.toggle("hidden", s !== name);
+    });
+    document.querySelectorAll("[data-nav]").forEach(function(b){ b.classList.toggle("navon", b.getAttribute("data-nav") === name); });
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("[data-nav]").forEach(function(b){ b.onclick = function(){ showScreen(b.getAttribute("data-nav")); }; });
+  var resetArmed = false;
+  el("resetBtn").onclick = function(){
+    if (!resetArmed){ resetArmed = true; el("resetBtn").textContent = "⚠️ ARE YOU SURE? TAP AGAIN TO WIPE IT ALL";
+      setTimeout(function(){ resetArmed = false; el("resetBtn").textContent = "🔄 START FRESH (RESET MY PROGRESS)"; }, 4000); return; }
+    st = TC.fresh(); save(); resetArmed = false; el("resetBtn").textContent = "🔄 START FRESH (RESET MY PROGRESS)";
+    renderAll(); showScreen("Home");
+  };
+  function renderAll(){
+    teacherCards("teacherRow"); renderTonight(); renderStand(); renderBooks(); renderWord(); renderMe(); renderMember();
+  }
+  renderAll(); renderBoard(); checkGate();
+})();
+</script>
+</body>
+</html>
