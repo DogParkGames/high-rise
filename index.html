@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HIGH RISE: from the bridge to the top of the Block</title>
-<meta name="description" content="You start a bum under the bridge with $20 and a bag. One night of jobs on the Block. Build the empire: a two-minute run game from Dog Park Games.">
-<meta property="og:title" content="HIGH RISE">
-<meta property="og:description" content="You start a bum under the bridge. One night, ten jobs, one empire to build. How does your night end?">
+<title>OUTLAW THUG CODES: one night, one Code, on the Block</title>
+<meta name="description" content="You start a bum under the bridge with $20 and a name. Work the jobs on the Block under the Code: keep it and the Block shields you, break it and you are marked. Rich, jail, or dead. A game from Dog Park Games.">
+<meta property="og:title" content="OUTLAW THUG CODES">
+<meta property="og:description" content="One night. One Code. Rich, jail, or dead. How does your night end?">
 <meta property="og:image" content="hero.jpg">
 <style>
   :root{
@@ -79,9 +79,9 @@
 
 <div id="homeScreen">
   <img class="hero" src="hero.jpg" alt="The Block at night">
-  <h1>HIGH RISE</h1>
-  <p class="tag">You start a bum under the bridge with nothing. Work the jobs. Build the empire. End in the High Rise.</p>
-  <div class="welcome hidden" id="welcomeBox"><b>New here?</b> The Block runs like the old mafia games: work jobs for cash and XP, master them tier by tier, buy properties that pay you every hour, fight today's rivals, and gear up at Sable's. Start in JOBS.</div>
+  <h1>OUTLAW THUG CODES</h1>
+  <p class="tag">You start a bum under the bridge with nothing. Work the jobs, keep the Code. Rich, jail, or dead.</p>
+  <div class="welcome hidden" id="welcomeBox"><b>New here?</b> The Block runs on the Code: work jobs for cash and XP, master them tier by tier, buy properties that pay you every hour, fight today's rivals, and gear up at Sable's. Every marked choice moves your Code standing: keep the Code and the Block shields you, break it and you are marked. Start in JOBS.</div>
   <div id="hud">
   <div class="card" id="dashCard">
     <div id="dashBox"></div>
@@ -104,7 +104,19 @@
     <div id="jobsBox"></div>
   </div>
   <div class="card">
+    <h2>📜 THE CODE TODAY</h2>
+    <div id="codeBox"></div>
+  </div>
+  <div class="card">
     <h2>HOW THE BLOCK WORKS</h2>
+    <p class="muted"><b>THE CODE.</b> This game runs on the Code of THUG LIFE, paraphrased as rules of play:
+    civilians are not targets, kids and elders are off limits, parties are neutral ground, a crew leader's word
+    is his bond, and every new jack ends rich, in jail, or dead. Your CODE standing (0 to 100) rides in your
+    dashboard and on this page. Work a marked job the clean way and it climbs; take the ruthless way and it falls.
+    At 65 and up you are TRUE TO THE CODE: the Block warns you before trouble (hot jobs bust half as often),
+    clean work pays a respect bonus, and Sable cuts your crate price. Under 35 you are MARKED: the Wardens find
+    you easier and Sable charges you more. One Code moment lands here every day: a sit-down, a payday, a rat,
+    a party. How you answer it is who you are.</p>
     <p class="muted"><b>THE BUILD.</b> Three stats run everything. <b>HUSTLE</b> makes every job pay more.
     <b>NERVE</b> keeps the Wardens off hot jobs and steadies you in a fight. <b>CONNECT</b> opens doors the money
     cannot. Level up to earn stat points, two per level, and spend them your way. Four gear slots sit on top:
@@ -119,6 +131,9 @@
     <p class="muted" style="margin-top:8px"><b>THE COMPETITION.</b> Post your day to the Board and it ranks today's earners
     by name. The Kingpin Wall keeps the legends. Today's rivals are drawn fresh every morning, at your level.
     The race is not luck: it is who built the better empire, better build, better properties, better timing. And above the rivals sits the Boss ladder, Rosa first of many.</p>
+    <p class="muted" style="margin-top:8px;"><b>THE ROOTS.</b> Built on the Code of THUG LIFE (1992) by Tupac Shakur, Mutulu Shakur and the OGs,
+    published by the family of Mutulu Shakur and paraphrased here as game rules, with respect. The history, the bio and the archives live on
+    <a href="https://one-night-block.blogspot.com/" target="_blank">the blog</a>.</p>
   </div>
   <div class="card">
     <h2>📖 THE WORD OF THE WEEK</h2>
@@ -198,7 +213,7 @@
 
 <script>
 "use strict";
-/* ================= HIGH RISE engine ================= */
+/* ================= OUTLAW THUG CODES engine ================= */
 var ON = (function(){
   function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
   function mulberry(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0;
@@ -408,12 +423,123 @@ var ON = (function(){
     if (r > a) return "The Boot. You build over people, and people remember that too.";
     return "Both Sides. The Block cannot decide about you, and that is its own kind of power.";
   }
+  /* ===== The Code: standing, daily moments, and what standing buys or costs =====
+     After the Code of THUG LIFE (1992), by Tupac Shakur, Mutulu Shakur and the OGs,
+     published by the family of Mutulu Shakur. Paraphrased here as game rules. */
+  function codeOf(c){ return (c && c.code != null) ? c.code : 50; }
+  function codeLabel(v){ return v >= 65 ? "TRUE TO THE CODE" : v < 35 ? "MARKED" : "WALKING THE LINE"; }
+  function bustChance(job, c, eff){
+    var p = Math.max(3, (job.hot || 0) - ((eff && eff.nerve) || 0));
+    var cv = codeOf(c);
+    if (cv >= 65) p = Math.max(2, Math.round(p / 2));
+    else if (cv < 35) p += 8;
+    return p;
+  }
+  function cratePrice(c){
+    var p = c.crateDeal ? 40 : 75, cv = codeOf(c);
+    if (cv >= 65) p -= 10; else if (cv < 35) p += 15;
+    return Math.max(25, p);
+  }
+  var CODE_EVENTS = [
+    { id:"sit-down", title:"THE SIT-DOWN",
+      text:"Two crews are squaring up over the corner by the tracks, and it is your corner they will bleed on. The Code says: choose a diplomat, settle disputes, and in unity there is strength.",
+      choices:[
+        { t:"Send your Diplomat", sub:"-$30 · peace costs money", cost:30, fx:{ code:5, xp:6, arc:"ally" },
+          msg:"Your Diplomat drinks two coffees, says little, and the war becomes a handshake. Both crews nod at you in the street now." },
+        { t:"Back the stronger crew", sub:"+$45 · blood on your corner", fx:{ code:-6, bank:45, en:-2, arc:"ruthless" },
+          msg:"Your side wins by midnight. The money is real, and so is the stain: the Block saw you choose a war over a table." },
+        { t:"Stay out of it", sub:"the corner pays for it", fx:{ code:-3, en:-3 },
+          msg:"The fight happens anyway, on your corner, in front of everybody. Nobody blames you out loud. Nobody forgets, either." } ] },
+    { id:"word-is-bond", title:"WORD IS BOND",
+      text:"Payday. Your runners, your lookout, the kid who holds the corner while you sleep. The Code says a crew leader is responsible for his payment commitments, and his word must be his bond.",
+      choices:[
+        { t:"Pay every dollar owed", sub:"-$25 · a paid crew is armor", cost:25, fx:{ code:6, en:2, arc:"ally" },
+          msg:"Every envelope lands full and on time. Tonight the whole crew stands a little taller, and so do you." },
+        { t:"Pay half, promise the rest", sub:"-$12 · promises are a currency too", cost:12, fx:{ code:1 },
+          msg:"Half now, half on Friday. They take it. The promise goes on your tab, and the Block keeps tabs." },
+        { t:"Stiff them this week", sub:"keep it all · they will remember", fx:{ code:-8, en:-2, arc:"ruthless" },
+          msg:"You keep the money. The lookout's whistle is a little slower tonight. A leader who does not pay is just a man alone." } ] },
+    { id:"the-rat", title:"THE RAT",
+      text:"A name is moving through the Block in whispers: somebody talked to the Wardens. The Code is plain: one crew's rat is every crew's rat, and snitches are outta here.",
+      choices:[
+        { t:"Fund the hunt, every crew in", sub:"-$20 · the Block goes quiet and clean", cost:20, fx:{ code:4, xp:5, arc:"ally" },
+          msg:"Every crew puts in. By dawn the name is known, his door is closed to him everywhere, and the Block breathes again." },
+        { t:"Confront him yourself", sub:"risk: he may not be alone",
+          risk:{ p:0.35, good:{ code:3, bank:30 }, bad:{ code:-2, en:-4 },
+            gn:"He folds before you finish the sentence and empties his pockets by way of apology. Word travels: you handle your own.",
+            bn:"He was waiting with friends. You walk home the long way, lighter and wiser. The Block heard about that too." } },
+        { t:"Not your rat", sub:"somebody else's problem", fx:{ code:-5, en:-1 },
+          msg:"You shrug. A week later the Wardens know things about three crews, and every one of them knows you shrugged." } ] },
+    { id:"neutral-ground", title:"NEUTRAL GROUND",
+      text:"Block party at the rec hall tonight. The Code is older than the party: concerts and parties are neutral territories. No business, no shooting, no exceptions.",
+      choices:[
+        { t:"Go clean, be seen, dance a little", sub:"rest · respect", fx:{ code:4, en:3, arc:"ally" },
+          msg:"You eat, you laugh, you are photographed by memory. Nobody moves on a man the whole Block saw being family." },
+        { t:"Work the edges, outside only", sub:"+$35 · the letter of the law", fx:{ code:-2, bank:35 },
+          msg:"Technically outside. Technically. The money spends the same, but two old heads shake theirs at you." },
+        { t:"Sell inside the party", sub:"+$70 · break the ground, break the Code", fx:{ code:-10, bank:70, arc:"ruthless" },
+          msg:"Seventy dollars in an hour. And by morning, three crews are telling the story of the man who dealt at a block party. Some money costs more than it pays." } ] },
+    { id:"know-your-target", title:"KNOW YOUR TARGET",
+      text:"A payer wants a house hit tonight, cash up front, no questions. The Code asks the questions: know your target, who the real enemy is, and a home where a family is known to live gets checked, or it does not get touched.",
+      choices:[
+        { t:"Check the house first", sub:"-2 energy · then decide clean", fx:{ code:4, en:-2, bank:20, arc:"ally" },
+          msg:"Kids' bikes in the yard. You sell the payer a different target instead: a warehouse, no family anywhere near it. Clean money, clean sleep." },
+        { t:"Do it blind, take the cash", sub:"+$60 · risk: wrong house",
+          risk:{ p:0.35, good:{ code:-4, bank:60, arc:"ruthless" }, bad:{ code:-9, bank:-40 },
+            gn:"Empty house, easy money. It still sits wrong: you never knew whose it was.",
+            bn:"Wrong house. A grandmother, a telephone, and sirens learning your streets. The money burns going out faster than it came in." } },
+        { t:"Refuse the job", sub:"some doors stay shut", fx:{ code:2 },
+          msg:"You hand the address back. The payer finds another hand by midnight, but it is not yours, and the Block knows it." } ] },
+    { id:"keep-it-safe", title:"KEEP THE BLOCK SAFE",
+      text:"A young crew wants to post up on the school corner. Good money in it. The Code: no business at schools, civilians are not a target, the old folks are not to be abused. The Boys in Blue don't run this block. You do.",
+      choices:[
+        { t:"Move them off the school corner", sub:"-2 energy · your corner, your rules", fx:{ code:5, en:-2, arc:"ally" },
+          msg:"It takes one conversation and your name said slowly. They post up two blocks over, and the crossing guard learns your face and smiles at it." },
+        { t:"Walk Mrs. Alvarez home", sub:"she insists on tipping", fx:{ code:3, bank:10 },
+          msg:"Three blocks, her arm on yours, every curtain on the street watching. She presses $10 on you, for coffee. The whole Block just saw who keeps it safe." },
+        { t:"Take their rent and look away", sub:"+$40 · the corner is theirs", fx:{ code:-7, bank:40, arc:"ruthless" },
+          msg:"Forty dollars a week to not see. By Friday a mother is walking her kids the long way around your corner, and she is telling the street why." } ] }
+  ];
+  function codeEventToday(c){
+    if (!c || c.codeDay === todayKey()) return null;
+    return CODE_EVENTS[hashStr("CODE-" + todayKey()) % CODE_EVENTS.length];
+  }
+  function doCodeEvent(ci, rand){
+    rand = rand || Math.random;
+    var c = loadChar(), ev = codeEventToday(c);
+    if (!ev) return { ok:false, msg:"The Code has spoken for today. A new moment lands tomorrow." };
+    var ch = ev.choices[ci];
+    if (!ch) return { ok:false, msg:"No such answer." };
+    if (ch.cost && c.bank < ch.cost) return { ok:false, msg:"That answer costs $" + ch.cost + " and the Bank holds $" + c.bank + ". The Code does not run on promises." };
+    var fx = ch.fx || {}, note = ch.msg || "";
+    if (ch.risk){
+      var bad = rand() < ch.risk.p;
+      fx = bad ? (ch.risk.bad || {}) : (ch.risk.good || {});
+      note = bad ? ch.risk.bn : ch.risk.gn;
+    }
+    var rec = loadRec();
+    if (ch.cost) c.bank -= ch.cost;
+    if (fx.bank) c.bank = Math.max(0, c.bank + fx.bank);
+    if (fx.en) c.en = clamp((c.en || 0) + fx.en, 0, maxEnergy(c));
+    if (fx.xp){
+      var lb = levelOf(c.xp); c.xp += fx.xp; var la = levelOf(c.xp);
+      if (la > lb){ c.points += 2 * (la - lb); c.en = maxEnergy(c); }
+    }
+    if (fx.arc === "ally") c.arc.ally += 1;
+    if (fx.arc === "ruthless") c.arc.ruthless += 1;
+    var dCode = fx.code || 0;
+    c.code = clamp(codeOf(c) + dCode, 0, 100);
+    c.codeDay = todayKey();
+    rec.char = c; saveRec(rec);
+    return { ok:true, msg: note + " CODE " + (dCode > 0 ? "+" + dCode : String(dCode)) + ": you stand at " + c.code + ", " + codeLabel(c.code) + "." };
+  }
   function loadChar(){
     var r = loadRec(), c = r.char || {};
     c.xp = c.xp || 0; c.points = c.points || 0; c.bank = c.bank || 0;
     c.stats = c.stats || {}; c.stats.hustle = c.stats.hustle || 1; c.stats.nerve = c.stats.nerve || 1; c.stats.connect = c.stats.connect || 1;
     c.owned = c.owned || []; c.equipped = c.equipped || {}; c.mastery = c.mastery || {};
     c.items = c.items || []; c.nextUid = c.nextUid || 1; c.arc = c.arc || { ally:0, ruthless:0 }; c.prep = c.prep || {};
+    c.code = (c.code == null ? 50 : c.code); c.codeDay = c.codeDay || "";
     c.jobs = c.jobs || {}; c.props = c.props || {}; c.bossWins = c.bossWins || []; c.propAcc = c.propAcc || 0; c.lookoutN = c.lookoutN || 0; c.tierBonus = c.tierBonus || {};
     if (!Object.keys(c.jobs).length && c.mastery){ for (var mk in c.mastery) c.jobs[mk] = { n: c.mastery[mk] || 0 }; }
     if (c.owned.length){
@@ -815,7 +941,7 @@ var ON = (function(){
   }
   function buyCrate(){
     var c = loadChar();
-    var price = c.crateDeal ? 40 : 75;
+    var price = cratePrice(c);
     if (c.bank < price) return "Bank is short: a crate is $" + price + " and you have $" + c.bank + ".";
     c.bank -= price; delete c.crateDeal;
     var it = rollLoot(Math.random, false); it.uid = "i" + (c.nextUid++); c.items.push(it);
@@ -891,15 +1017,16 @@ var ON = (function(){
     var rec = loadRec();
     if (job.hot){
       if ((c.lookoutN || 0) > 0){ c.lookoutN -= 1; }
-      else if (rand() * 100 < Math.max(3, job.hot - (eff.nerve || 0))){
+      else if (rand() * 100 < bustChance(job, c, eff)){
         rec.busts = (rec.busts || 0) + 1; rec.char = c; saveRec(rec);
         return { ok:true, busted:true, msg:"THE WARDENS BROKE IT UP. Energy spent, nothing earned. NERVE keeps it rare, and a lookout from the Corner Store covers hot jobs." };
       }
     }
     var pay = job.pay[0] + Math.floor(rand() * (job.pay[1] - job.pay[0] + 1));
     pay += Math.floor((eff.hustle || 0) / 2) * job.e;
-    if (method === "ruth" && job.dual){ pay += job.dual.ruthBonus || 0; c.arc.ruthless += 1; }
-    if (method === "ally" && job.dual){ c.arc.ally += 1; }
+    if (method === "ruth" && job.dual){ pay += job.dual.ruthBonus || 0; c.arc.ruthless += 1; c.code = clamp(codeOf(c) - 4, 0, 100); }
+    if (method === "ally" && job.dual){ c.arc.ally += 1; c.code = clamp(codeOf(c) + 3, 0, 100);
+      if (codeOf(c) >= 65) pay += Math.max(1, Math.floor(pay * 0.10)); }
     if (blessed) pay = Math.round(pay * 1.25);
     var lvlBefore = levelOf(c.xp);
     c.xp += job.xp; c.bank += pay;
@@ -1060,7 +1187,8 @@ var ON = (function(){
            buyCrate:buyCrate, rollLoot:rollLoot, sell:sell, unequip:unequip, worthOf:worthOf, sellPrice:sellPrice, RARITIES:RARITIES, RARCOLORS:RARCOLORS, itemByUid:itemByUid,
            validCrateCode:validCrateCode, redeemCrate:redeemCrate, redeemCode:redeemCode, validKindCode:validKindCode, CODE_KINDS:CODE_KINDS, clubActive:clubActive, chapterOf:chapterOf, pathOf:pathOf, pathShort:pathShortOf, buyPrep:buyPrep, PREP:PREP, TIERS:TIERS, PROPS:PROPS, doJob:doJob, buyProp:buyProp, collectProps:collectProps, propRate:propRate, rivals:rivals, fight:fight, fightOdds:fightOdds, buySupply:buySupply, resetAll:resetAll, masteryLvl:masteryLvl, MASTERY_AT:MASTERY_AT, imgFor:imgFor, BOSSES:BOSSES, bossFight:bossFight, bossOdds:bossOdds, bossOpen:bossOpen, tierOpen:tierOpen, maxEnergy:maxEnergy, jobById:jobById, settle:settle,
            state:function(){ return S; }, rec:loadRec, today:todayKey, POOL:POOL, LAST:LAST, root9:root9,
-           bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS };
+           bless:function(b){ blessed = !!b; }, weekWord:weekWord, weekStamp:weekStamp, WORDS:WORDS,
+           codeOf:codeOf, codeLabel:codeLabel, CODE_EVENTS:CODE_EVENTS, codeEventToday:codeEventToday, doCodeEvent:doCodeEvent, bustChance:bustChance, cratePrice:cratePrice };
 })();
 
 /* ================= UI ================= */
@@ -1089,6 +1217,7 @@ var ON = (function(){
   function renderDash(){
     var box = el("dashBox"); if (!box) return;
     var c = ON.char(), eff = ON.effStats(), lvl = ON.levelOf(c.xp);
+    var cv = ON.codeOf(c);
     var next = lvl < ON.LEVELS.length ? ON.LEVELS[lvl] : null;
     var floorXp = lvl > 1 ? ON.LEVELS[lvl - 1] : 0;
     var xpPct = next ? Math.min(100, Math.round((c.xp - floorXp) / (next - floorXp) * 100)) : 100;
@@ -1099,10 +1228,39 @@ var ON = (function(){
       '<div class="heatbar"><div class="heatfill" style="background:#2f6bc0; width:' + xpPct + '%"></div></div>' +
       "⚡ ENERGY <b>" + en + " / " + max + "</b> <span class=\"muted\">(refills over time; leveling refills it free)</span>" +
       '<div class="heatbar"><div class="heatfill" style="background:#f2c14e; width:' + Math.round(en / max * 100) + '%"></div></div>' +
-      "🏦 BANK <b>$" + c.bank + "</b> · ⚔️ ATK <b>" + (eff.atk || 0) + "</b> · 🛡️ DEF <b>" + (eff.def || 0) + "</b>" +
+      "🏦 BANK <b>$" + c.bank + "</b> · ⚔️ ATK <b>" + (eff.atk || 0) + "</b> · 🛡️ DEF <b>" + (eff.def || 0) + "</b><br>" +
+      "📜 CODE <b>" + cv + "</b> · " + ON.codeLabel(cv) +
+      '<div class="heatbar"><div class="heatfill" style="background:#8fb8d8; width:' + cv + '%"></div></div>' +
       (bannerMsg ? '<div class="result" style="display:block;">' + bannerMsg + "</div>" : "");
   }
   function starsStr(n){ var t = ""; for (var i = 0; i < n; i++) t += "★"; return t; }
+  var codeMsg = "";
+  function renderCode(){
+    var box = el("codeBox"); if (!box || !box.querySelectorAll) return;
+    var c = ON.char(), cv = ON.codeOf(c), r = ON.rec();
+    var beaten = (c.bossWins || []).length;
+    var h = "YOUR CODE: <b>" + cv + " · " + ON.codeLabel(cv) + "</b>" +
+      '<div class="heatbar"><div class="heatfill" style="background:#8fb8d8; width:' + cv + '%"></div></div>' +
+      '<span class="muted">Rule One: every new jack ends rich, in jail, or dead. The Code decides which road you are on. ' +
+      "Your road so far: " + beaten + " of 6 bosses beaten · " + (r.busts || 0) + " busts survived." +
+      (beaten >= 6 ? " <b>The RICH fate is yours: you took the top of the Block.</b>" : "") + "</span><br><br>";
+    var ev = ON.codeEventToday(c);
+    if (!ev){
+      h += '<span class="muted">The Code has spoken for today. A new moment lands tomorrow.</span>';
+    } else {
+      h += "<b>" + ev.title + "</b><br><span class=\"muted\">" + ev.text + "</span><br>";
+      ev.choices.forEach(function(ch, i){
+        var dis = ch.cost && c.bank < ch.cost;
+        h += '<button class="minibtn" data-code="' + i + '"' + (dis ? " disabled" : "") + ">" + ch.t + ' <span class="sub">' + ch.sub + "</span></button> ";
+      });
+    }
+    if (codeMsg) h += "<br><br><b>" + codeMsg + "</b>";
+    box.innerHTML = h;
+    box.querySelectorAll("[data-code]").forEach(function(b){ b.onclick = function(){
+      var res = ON.doCodeEvent(parseInt(b.getAttribute("data-code"), 10));
+      codeMsg = res.msg; if (res.ok) bannerMsg = res.msg; renderChar();
+    }; });
+  }
   function renderJobs(){
     var box = el("jobsBox"); if (!box || !box.querySelectorAll) return;
     var c = ON.char(), eff = ON.effStats();
@@ -1115,7 +1273,7 @@ var ON = (function(){
         var reqs = [];
         if (job.reqStat) reqs.push("needs " + job.reqStat.toUpperCase() + " " + job.reqN + " (you: " + (eff[job.reqStat] || 0) + ")");
         if (job.reqSlot) reqs.push("needs a " + job.reqSlot.toUpperCase() + " piece");
-        if (job.hot) reqs.push("🚨 Wardens " + Math.max(3, job.hot - (eff.nerve || 0)) + "%");
+        if (job.hot) reqs.push("🚨 Wardens " + ON.bustChance(job, c, eff) + "%");
         h += '<div class="jobrow"><b>' + job.name + "</b>" + (job.boss ? ' <span style="color:var(--amber)"><b>👑 BOSS JOB</b></span>' : "") + " " + (ml ? '<span style="color:var(--amber)">' + starsStr(ml) + "</span> " : "") +
           '<span class="muted">⚡' + job.e + " · $" + job.pay[0] + "-" + job.pay[1] + " · +" + job.xp + " XP" + (n ? " · worked " + n + "×" : "") + (reqs.length ? " · " + reqs.join(" · ") : "") + "</span><br>";
         if (job.reqSlot) h += '<img class="gimg sm" src="' + ON.imgFor({ slot:job.reqSlot, name:"" }) + '"> <span class="muted">' + ((c.items || []).some(function(it){ return it.slot === job.reqSlot; }) ? "✔ you own a " + job.reqSlot.toUpperCase() + " piece" : "✗ no " + job.reqSlot.toUpperCase() + " piece yet") + "</span><br>";
@@ -1202,7 +1360,8 @@ var ON = (function(){
       "LOADOUT POWER: <b>ATK " + (eff.atk || 0) + " · DEF " + (eff.def || 0) + "</b> <span class=\"muted\">(every 3 ATK feeds HUSTLE, every 3 DEF feeds NERVE)</span><br><br>";
     var chap = ON.chapterOf(lvl);
     h += "YOUR STORY · Chapter: <b>" + chap.title + "</b><br><span class=\"muted\">" + chap.text + "</span><br>" +
-      "YOUR PATH: <b>" + ON.pathOf(c) + "</b> <span class=\"muted\">(with people: " + ((c.arc && c.arc.ally) || 0) + " · over people: " + ((c.arc && c.arc.ruthless) || 0) + ")</span><br><br>";
+      "YOUR PATH: <b>" + ON.pathOf(c) + "</b> <span class=\"muted\">(with people: " + ((c.arc && c.arc.ally) || 0) + " · over people: " + ((c.arc && c.arc.ruthless) || 0) + ")</span><br>" +
+      "YOUR CODE: <b>" + ON.codeOf(c) + " · " + ON.codeLabel(ON.codeOf(c)) + "</b> <span class=\"muted\">(keep it and the Block shields you; break it and you are marked. It moves in JOBS: the dual answers and the daily Code moment.)</span><br><br>";
     [["hustle","HUSTLE","every job pays more, and it is your fighting strength"],["nerve","NERVE","Wardens bust hot jobs less, and fights run steadier"],["connect","CONNECT","opens doors: the Informant takes CONNECT 2"]].forEach(function(row){
       var base = c.stats[row[0]], bonus = eff[row[0]] - base;
       h += row[1] + ": <b>" + eff[row[0]] + "</b>" + (bonus ? " (" + base + " +" + bonus + " from gear)" : "") +
@@ -1217,7 +1376,9 @@ var ON = (function(){
     h += '<br><span class="muted">Your slots and ' + spareN + ' spare piece' + (spareN === 1 ? "" : "s") + ' live in THE BAG tab, where you equip, take off and sell gear.</span><br>';
     el("charBox").innerHTML = h;
     var g = '<span class="muted">Weapons, wheels and crates. ATK and DEF live here, and everything is paid from the Bank.</span><br><br>';
-    g += '<img class="gimg sm" src="g-crate.jpg"> ' + "SABLE'S CRATE: one random item, Common to Legendary. <b>" + (c.crateDeal ? "$40 for you (the Fence's deal)" : "$75") + "</b> from your Bank." +
+    g += '<img class="gimg sm" src="g-crate.jpg"> ' + "SABLE'S CRATE: one random item, Common to Legendary. <b>$" + ON.cratePrice(c) + "</b> from your Bank." +
+      (c.crateDeal ? " (the Fence's deal is in that price)" : "") +
+      (ON.codeOf(c) >= 65 ? " Sable treats the true to the Code right." : ON.codeOf(c) < 35 ? " Sable charges marked men more." : "") +
       ' <button class="minibtn" data-crate="1">OPEN A CRATE</button><br>' +
       '<span class="muted">Bank crate odds: Common 50% · Uncommon 28% · Rare 14% · Epic 6% · Legendary 2%.</span><br>' +
       '<div class=\"moneybox\"><b>💰 THE MONEY DOORS</b><br>' +
@@ -1258,14 +1419,14 @@ var ON = (function(){
       "⭐ <b>THE WORD OF THE WEEK</b> · $25/week · your name rides the week's blessing<br>" +
       "👑 <b>THE BOSS LADDER</b> · $50/month · presented by you, over every boss<br><br>" +
       '<span class="muted">Every sponsor is approved by hand before the sign goes up. No gambling, no adult, no crypto schemes.</span><br>' +
-      '<a href="mailto:strongmindgrow@gmail.com?subject=ONE%20NIGHT%20sponsor">SPONSOR THE BLOCK · strongmindgrow@gmail.com</a>';
+      '<a href="mailto:strongmindgrow@gmail.com?subject=OUTLAW%20THUG%20CODES%20sponsor">SPONSOR THE BLOCK · strongmindgrow@gmail.com</a>';
     el("charBox").querySelectorAll("[data-plus]").forEach(function(b){ b.onclick = function(){ ON.allocate(b.getAttribute("data-plus")); renderChar(); }; });
     el("charBox").querySelectorAll("[data-equip]").forEach(function(b){ b.onclick = function(){ ON.equip(b.getAttribute("data-equip")); gearMsg = ""; renderChar(); }; });
     el("sableBox").querySelectorAll("[data-buy]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buy(b.getAttribute("data-buy")); renderChar(); }; });
     el("sableBox").querySelectorAll("[data-crate]").forEach(function(b){ b.onclick = function(){ gearMsg = ON.buyCrate(); renderChar(); }; });
     el("sableBox").querySelectorAll("[data-redeem]").forEach(function(b){ b.onclick = function(){ var inp = el("crateCode"); gearMsg = ON.redeemCode(inp ? inp.value : ""); renderChar(); }; });
     el("storeBox").querySelectorAll("[data-supply]").forEach(function(b){ b.onclick = function(){ storeMsg = ON.buySupply(b.getAttribute("data-supply")); renderChar(); }; });
-    renderBag(); renderDash(); renderJobs(); renderProps(); renderFight(); renderBosses(); renderRec();
+    renderBag(); renderDash(); renderJobs(); renderCode(); renderProps(); renderFight(); renderBosses(); renderRec();
     [["b", bannerMsg], ["g", gearMsg], ["s", storeMsg], ["p", propMsg], ["f", fightMsg], ["o", bossMsg]].forEach(function(pair){ if (pair[1] && pair[1] !== lastFeed[pair[0]]) pushFeed(pair[1]); lastFeed[pair[0]] = pair[1] || ""; });
     renderFeed();
   }
